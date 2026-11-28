@@ -40,6 +40,10 @@ import {
   getSavedLocationIds,
   updateSavedLocationIds,
 } from '../lib/savedLocations';
+import {
+  shouldReplaceSelection,
+  shouldClearRouteOnFocus,
+} from '../lib/navigation/selectionGuard';
 
 const BLUE = '#1A73E8';
 
@@ -306,6 +310,8 @@ function createMapHtml(preferences: MapPreferences) {
   const markers = new Map();
   let userMarker = null;
   let walkingRouteLayer = null;
+  let traveledRouteLayer = null;
+  let navigationActive = false;
 
   function setBaseLayer(type) {
     if (tileLayer) map.removeLayer(tileLayer);
@@ -444,7 +450,7 @@ function createMapHtml(preferences: MapPreferences) {
       marker._campusSelected = id === selectedKey;
       marker._campusDestination = id === destinationKey;
 
-      if (showCampusMarkers) {
+      if (showCampusMarkers || marker._campusDestination) {
         marker.addTo(map);
         updateCampusMarkerVisual(marker);
       } else {
@@ -453,7 +459,7 @@ function createMapHtml(preferences: MapPreferences) {
     });
 
     markers.forEach((marker, id) => {
-      if (visibleIds.has(id)) return;
+      if (visibleIds.has(id) || marker._campusDestination) return;
 
       marker.closePopup();
       marker.off();
@@ -469,7 +475,7 @@ function createMapHtml(preferences: MapPreferences) {
 
     setBaseLayer(preferences.mapType);
     markers.forEach(marker => {
-      if (showCampusMarkers) {
+      if (showCampusMarkers || marker._campusDestination) {
         marker.addTo(map);
         updateCampusMarkerVisual(marker);
       } else {
@@ -478,7 +484,7 @@ function createMapHtml(preferences: MapPreferences) {
     });
 
     if (userMarker) {
-      if (showCurrentLocation) {
+      if (showCurrentLocation || navigationActive) {
         userMarker.addTo(map);
       } else {
         map.removeLayer(userMarker);
@@ -521,7 +527,7 @@ function createMapHtml(preferences: MapPreferences) {
       userMarker.setLatLng(position);
     }
 
-    if (showCurrentLocation) {
+    if (showCurrentLocation || navigationActive) {
       userMarker.addTo(map);
     } else {
       map.removeLayer(userMarker);
@@ -535,38 +541,86 @@ function createMapHtml(preferences: MapPreferences) {
     }
   }
 
-  function drawWalkingRoute(coordinates) {
-    if (walkingRouteLayer) {
-      map.removeLayer(walkingRouteLayer);
-      walkingRouteLayer = null;
+  function drawWalkingRoute(coordinates, fit) {
+    if (!coordinates || coordinates.length < 2) {
+      clearWalkingRoute();
+      return;
     }
-
-    if (!coordinates || coordinates.length < 2) return;
 
     const points = coordinates.map(point => [
       point.latitude,
       point.longitude
     ]);
 
-    walkingRouteLayer = L.polyline(points, {
-      color: '#1A73E8',
-      weight: 7,
-      opacity: 0.9,
-      lineCap: 'round',
-      lineJoin: 'round'
-    }).addTo(map);
+    if (walkingRouteLayer) {
+      walkingRouteLayer.setLatLngs(points);
+    } else {
+      walkingRouteLayer = L.polyline(points, {
+        color: '#1A73E8',
+        weight: 7,
+        opacity: 0.9,
+        lineCap: 'round',
+        lineJoin: 'round'
+      }).addTo(map);
+    }
 
-    map.fitBounds(walkingRouteLayer.getBounds(), {
-      padding: [45, 45],
-      maxZoom: 19
-    });
+    if (fit) {
+      map.fitBounds(walkingRouteLayer.getBounds(), {
+        padding: [45, 45],
+        maxZoom: 19
+      });
+    }
+  }
+
+  function setNavigationActive(active) {
+    navigationActive = active;
+    if (userMarker) {
+      if (showCurrentLocation || navigationActive) {
+        userMarker.addTo(map);
+      } else {
+        map.removeLayer(userMarker);
+      }
+    }
   }
 
   function clearWalkingRoute() {
+    if (walkingRouteLayer) {
+      map.removeLayer(walkingRouteLayer);
+      walkingRouteLayer = null;
+    }
+    if (traveledRouteLayer) {
+      map.removeLayer(traveledRouteLayer);
+      traveledRouteLayer = null;
+    }
+  }
+
+  function updateRouteProgress(traveledCoordinates) {
     if (!walkingRouteLayer) return;
 
-    map.removeLayer(walkingRouteLayer);
-    walkingRouteLayer = null;
+    if (!traveledCoordinates || traveledCoordinates.length < 2) {
+      if (traveledRouteLayer) {
+        map.removeLayer(traveledRouteLayer);
+        traveledRouteLayer = null;
+      }
+      return;
+    }
+
+    const points = traveledCoordinates.map(point => [
+      point.latitude,
+      point.longitude
+    ]);
+
+    if (traveledRouteLayer) {
+      traveledRouteLayer.setLatLngs(points);
+    } else {
+      traveledRouteLayer = L.polyline(points, {
+        color: '#9AA3AF',
+        weight: 7,
+        opacity: 0.85,
+        lineCap: 'round',
+        lineJoin: 'round'
+      }).addTo(map);
+    }
   }
 
   map.on('click', () => {
@@ -580,6 +634,8 @@ function createMapHtml(preferences: MapPreferences) {
   window.updateUserLocation = updateUserLocation;
   window.drawWalkingRoute = drawWalkingRoute;
   window.clearWalkingRoute = clearWalkingRoute;
+  window.setNavigationActive = setNavigationActive;
+  window.updateRouteProgress = updateRouteProgress;
 
   setCampusData(initialLocations, null, null);
 </script>
@@ -601,6 +657,7 @@ export default function CampusMapScreen() {
 
 
   const [mapReady, setMapReady] = useState(false);
+  const [mapLoadId, setMapLoadId] = useState(0);
   const [query, setQuery] = useState('');
   const [selected, setSelected] =
     useState<(typeof campusLocations)[number] | null>(null);
@@ -615,6 +672,7 @@ export default function CampusMapScreen() {
   const [routeLoading, setRouteLoading] = useState(false);
   const [isNavigating, setIsNavigating] = useState(false);
   const [isRerouting, setIsRerouting] = useState(false);
+  const [manualRecalculating, setManualRecalculating] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
 
   const [activeStepIndex, setActiveStepIndex] = useState(0);
@@ -748,11 +806,35 @@ export default function CampusMapScreen() {
   const lastHandledLocationId = useRef<string | null>(null);
   const activeStepRef = useRef(0);
 
+  const walkingRouteRef = useRef<WalkingRoute | null>(walkingRoute);
+  const selectedRef = useRef<typeof selected>(selected);
+  const navigationSessionRef = useRef(0);
+
   const offRouteCountRef = useRef(0);
   const rerouteInProgressRef = useRef(false);
   const lastRerouteAtRef = useRef(0);
 
   const [mapHtml] = useState(() => createMapHtml(mapPreferences));
+
+  function finishNavigation() {
+    navigationSessionRef.current += 1;
+    locationSubscription.current?.remove();
+    locationSubscription.current = null;
+
+    setIsNavigating(false);
+    setFocusMode(false);
+    setOffRoute(false);
+    setIsRerouting(false);
+
+    offRouteCountRef.current = 0;
+    rerouteInProgressRef.current = false;
+
+    Speech.stop();
+  }
+
+  function stopNavigation() {
+    finishNavigation();
+  }
 
   const rerouteFromCurrentLocation = useCallback(
     async (currentPosition: Coordinates) => {
@@ -764,7 +846,10 @@ export default function CampusMapScreen() {
         return;
       }
 
-      if (!selected) return;
+      const destinationPlace = selectedRef.current;
+      if (!destinationPlace) return;
+
+      const session = navigationSessionRef.current;
 
       rerouteInProgressRef.current = true;
       lastRerouteAtRef.current = now;
@@ -779,8 +864,8 @@ export default function CampusMapScreen() {
         );
 
         const destination: Coordinates = {
-          latitude: selected.latitude,
-          longitude: selected.longitude,
+          latitude: destinationPlace.latitude,
+          longitude: destinationPlace.longitude,
         };
 
         const newRoute = await getWalkingRoute(
@@ -788,6 +873,11 @@ export default function CampusMapScreen() {
           destination
         );
 
+        if (session !== navigationSessionRef.current) {
+          return;
+        }
+
+        walkingRouteRef.current = newRoute;
         setWalkingRoute(newRoute);
 
         activeStepRef.current = 0;
@@ -825,16 +915,99 @@ export default function CampusMapScreen() {
         setIsRerouting(false);
       }
     },
-    [selected]
+    []
   );
+
+  async function recalculateRoute() {
+    if (
+      !isNavigating ||
+      !selectedRef.current ||
+      rerouteInProgressRef.current ||
+      manualRecalculating
+    ) {
+      return;
+    }
+
+    const session = navigationSessionRef.current;
+    setManualRecalculating(true);
+    setIsRerouting(true);
+    rerouteInProgressRef.current = true;
+
+    try {
+      const permission =
+        await Location.requestForegroundPermissionsAsync();
+
+      if (!permission.granted) {
+        Alert.alert(
+          'Location permission required',
+          'Allow location access to recalculate your route.'
+        );
+        return;
+      }
+
+      const position = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.High,
+      });
+
+      if (session !== navigationSessionRef.current) return;
+
+      const currentPosition: Coordinates = {
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+      };
+
+      const destinationPlace = selectedRef.current;
+
+      const newRoute = await getWalkingRoute(currentPosition, {
+        latitude: destinationPlace.latitude,
+        longitude: destinationPlace.longitude,
+      });
+
+      if (session !== navigationSessionRef.current) return;
+
+      walkingRouteRef.current = newRoute;
+      setWalkingRoute(newRoute);
+
+      activeStepRef.current = 0;
+      setActiveStepIndex(0);
+      setRemainingDistance(newRoute.distance);
+      setOffRoute(false);
+      offRouteCountRef.current = 0;
+      lastRerouteAtRef.current = Date.now();
+
+      Speech.stop().then(() => {
+        Speech.speak('Route recalculated.', {
+          language: 'en-US',
+          rate: 0.95,
+        });
+      });
+    } catch (error) {
+      console.error('Manual recalculation failed:', error);
+      Alert.alert(
+        'Could not recalculate route',
+        error instanceof Error ? error.message : 'Please try again.'
+      );
+    } finally {
+      rerouteInProgressRef.current = false;
+      setManualRecalculating(false);
+      setIsRerouting(false);
+    }
+  }
+
+  useEffect(() => {
+    walkingRouteRef.current = walkingRoute;
+  }, [walkingRoute]);
+
+  useEffect(() => {
+    selectedRef.current = selected;
+  }, [selected]);
 
   useEffect(() => {
     if (!isNavigating || !walkingRoute || !selected) {
       return;
     }
 
-    const route = walkingRoute;
-    const destinationPlace = selected;
+    const session = navigationSessionRef.current;
 
     let cancelled = false;
 
@@ -849,6 +1022,7 @@ export default function CampusMapScreen() {
         );
 
         setIsNavigating(false);
+        setFocusMode(false);
         return;
       }
 
@@ -859,6 +1033,17 @@ export default function CampusMapScreen() {
           distanceInterval: 3,
         },
         position => {
+          if (cancelled || session !== navigationSessionRef.current) {
+            return;
+          }
+
+          const route = walkingRouteRef.current;
+          const destinationPlace = selectedRef.current;
+
+          if (!route || !destinationPlace) {
+            return;
+          }
+
           const currentPosition: Coordinates = {
             latitude: position.coords.latitude,
             longitude: position.coords.longitude,
@@ -894,6 +1079,14 @@ export default function CampusMapScreen() {
 
           setRemainingDistance(remaining);
 
+          const traveled = route.coordinates
+            .slice(0, nearest.index + 1)
+            .concat(currentPosition);
+
+          mapRef.current?.injectJavaScript(
+            `window.updateRouteProgress(${JSON.stringify(traveled)}); true;`
+          );
+
           // Check if the user has reached the destination.
           const destination: Coordinates = {
             latitude: destinationPlace.latitude,
@@ -906,12 +1099,7 @@ export default function CampusMapScreen() {
           );
 
           if (destinationDistance <= 15) {
-            locationSubscription.current?.remove();
-            locationSubscription.current = null;
-
-            setIsNavigating(false);
-            setFocusMode(false);
-            setOffRoute(false);
+            finishNavigation();
 
             Speech.stop().then(() => {
               Speech.speak(
@@ -997,6 +1185,7 @@ export default function CampusMapScreen() {
       );
 
       setIsNavigating(false);
+      setFocusMode(false);
     });
 
     return () => {
@@ -1005,12 +1194,7 @@ export default function CampusMapScreen() {
       locationSubscription.current?.remove();
       locationSubscription.current = null;
     };
-  }, [
-    isNavigating,
-    walkingRoute,
-    selected,
-    rerouteFromCurrentLocation,
-  ]);
+  }, [isNavigating, rerouteFromCurrentLocation]);
 
   useFocusEffect(
     useCallback(() => {
@@ -1084,7 +1268,7 @@ export default function CampusMapScreen() {
     mapRef.current?.injectJavaScript(
       `window.setCampusData(${data}, ${selectedId}, ${destinationId}); true;`
     );
-  }, [mapLocations, selected, isNavigating, mapReady]);
+  }, [mapLocations, selected, isNavigating, mapReady, mapLoadId]);
 
   useEffect(() => {
     if (!mapReady) return;
@@ -1092,7 +1276,7 @@ export default function CampusMapScreen() {
     mapRef.current?.injectJavaScript(
       `window.setMapPreferences(${JSON.stringify(mapPreferences)}); true;`
     );
-  }, [mapPreferences, mapReady]);
+  }, [mapPreferences, mapReady, mapLoadId]);
 
   async function toggleMapType() {
     try {
@@ -1125,9 +1309,17 @@ export default function CampusMapScreen() {
     ).replace(/</g, '\\u003c');
 
     mapRef.current?.injectJavaScript(
-      `window.drawWalkingRoute(${coordinatesJson}); true;`
+      `window.drawWalkingRoute(${coordinatesJson}, true); true;`
     );
-  }, [walkingRoute, mapReady]);
+  }, [walkingRoute, mapReady, mapLoadId]);
+
+  useEffect(() => {
+    if (!mapReady) return;
+
+    mapRef.current?.injectJavaScript(
+      `window.setNavigationActive(${isNavigating}); true;`
+    );
+  }, [isNavigating, mapReady, mapLoadId]);
 
   async function toggleSaved(placeId: string | number) {
     if (!savedLoaded) {
@@ -1154,9 +1346,11 @@ export default function CampusMapScreen() {
   }
 
   function focusLocation(place: (typeof campusLocations)[number]) {
-    setWalkingRoute(null);
+    if (shouldClearRouteOnFocus(isNavigating)) {
+      setWalkingRoute(null);
+      setSelected(place);
+    }
     setSheetExpanded(false);
-    setSelected(place);
     setQuery('');
     Keyboard.dismiss();
 
@@ -1182,15 +1376,17 @@ export default function CampusMapScreen() {
       if (!place) return;
 
       lastHandledLocationId.current = locationId;
-      setWalkingRoute(null);
-      setSelected(place);
+      if (!isNavigating) {
+        setWalkingRoute(null);
+        setSelected(place);
+      }
       setSheetExpanded(false);
       setQuery('');
 
       mapRef.current?.injectJavaScript(
         `window.focusLocation(${place.latitude}, ${place.longitude}, 19); true;`
       );
-    }, [mapReady, locationId, setSheetExpanded])
+    }, [mapReady, locationId, setSheetExpanded, isNavigating])
   );
 
   async function locateMe() {
@@ -1242,8 +1438,13 @@ export default function CampusMapScreen() {
     setRemainingDistance(walkingRoute.distance);
     setOffRoute(false);
 
+    navigationSessionRef.current += 1;
     setIsNavigating(true);
     snapSheet(1);
+
+    mapRef.current?.injectJavaScript(
+      'window.updateRouteProgress(null); true;'
+    );
 
     const firstInstruction =
       walkingRoute.steps[0]?.instruction;
@@ -1261,18 +1462,6 @@ export default function CampusMapScreen() {
       );
     });
   }
-
-function stopNavigation() {
-  locationSubscription.current?.remove();
-  locationSubscription.current = null;
-
-  setIsNavigating(false);
-  setOffRoute(false);
-
-  offRouteCountRef.current = 0;
-
-  Speech.stop();
-}
 
   async function openDirections() {
     if (!selected || routeLoading) return;
@@ -1340,7 +1529,9 @@ function stopNavigation() {
 
   function showAllLocations() {
     setDrawerOpen(false);
-    setSelected(null);
+    if (!isNavigating) {
+      setSelected(null);
+    }
     setQuery('');
     setCategory('All');
   }
@@ -1354,7 +1545,7 @@ function stopNavigation() {
           item => String(item.id) === String(message.id)
         );
 
-        if (place) {
+        if (place && shouldReplaceSelection(isNavigating)) {
           setWalkingRoute(null);
           setSheetExpanded(false);
           setSelected(place);
@@ -1362,7 +1553,9 @@ function stopNavigation() {
       }
 
       if (message.type === 'mapPress') {
-        setSelected(null);
+        if (shouldReplaceSelection(isNavigating)) {
+          setSelected(null);
+        }
       }
 
       
@@ -1384,7 +1577,10 @@ function stopNavigation() {
           originWhitelist={['*']}
           javaScriptEnabled
           domStorageEnabled
-          onLoadEnd={() => setMapReady(true)}
+          onLoadEnd={() => {
+            setMapReady(true);
+            setMapLoadId(id => id + 1);
+          }}
           onMessage={handleMapMessage}
           mixedContentMode="compatibility"
           onError={() => {
@@ -1867,6 +2063,23 @@ function stopNavigation() {
                       <Text style={styles.navigationTitle}>
                         WALKING NAVIGATION ACTIVE
                       </Text>
+                      <Pressable
+                        style={styles.recalculateIcon}
+                        onPress={recalculateRoute}
+                        disabled={manualRecalculating || isRerouting}
+                        accessibilityRole="button"
+                        accessibilityLabel="Recalculate route"
+                      >
+                        <Ionicons
+                          name={
+                            manualRecalculating
+                              ? 'hourglass-outline'
+                              : 'refresh'
+                          }
+                          size={18}
+                          color={BLUE}
+                        />
+                      </Pressable>
                     </View>
 
                     <Text style={[styles.nextInstruction, { color: colors.text }]}>
@@ -2212,6 +2425,27 @@ function stopNavigation() {
                   </Text>
                 </View>
               </View>
+
+              <Pressable
+                style={[
+                  styles.recalculateButton,
+                  { backgroundColor: colors.surface },
+                  (manualRecalculating || isRerouting) && { opacity: 0.6 },
+                ]}
+                onPress={recalculateRoute}
+                disabled={manualRecalculating || isRerouting}
+                accessibilityRole="button"
+                accessibilityLabel="Recalculate route"
+              >
+                <Ionicons
+                  name={manualRecalculating ? 'hourglass-outline' : 'refresh'}
+                  size={19}
+                  color={BLUE}
+                />
+                <Text style={styles.recalculateText}>
+                  {manualRecalculating ? 'Recalculating...' : 'Recalculate Route'}
+                </Text>
+              </Pressable>
 
               <Pressable
                 style={styles.focusEndButton}
@@ -3045,6 +3279,31 @@ routeLabel: {
     fontSize: 14,
     fontWeight: '800',
   },
+  recalculateButton: {
+    minHeight: 46,
+    borderRadius: 13,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 10,
+  },
+
+  recalculateText: {
+    color: BLUE,
+    fontWeight: '800',
+    fontSize: 13,
+  },
+
+  recalculateIcon: {
+    marginLeft: 'auto',
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
   navigationPanel: {
     backgroundColor: '#F1F6FF',
     borderRadius: 15,

@@ -9,7 +9,10 @@ import {
   ScrollView,
   Alert,
   ActivityIndicator,
+  Image,
 } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import * as ImageManipulator from 'expo-image-manipulator';
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -20,6 +23,8 @@ import {
   getCurrentProfile,
   LocalProfile,
   updateLocalProfileName,
+  uploadProfilePicture,
+  removeProfilePicture,
 } from '../lib/localProfile';
 
 import {
@@ -46,6 +51,10 @@ export default function ProfileScreen() {
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [pendingImage, setPendingImage] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
 
   // Load the authenticated profile and its bookmarks.
   const loadProfile = useCallback(async () => {
@@ -62,6 +71,8 @@ export default function ProfileScreen() {
 
       setProfile(current);
       setName(current.name);
+      setAvatarUrl(current.avatarUrl ?? null);
+      setImageFailed(false);
 
       // Use the shared bookmark system.
       // Guests use AsyncStorage; authenticated users use Supabase.
@@ -122,6 +133,112 @@ export default function ProfileScreen() {
       );
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function pickProfilePicture() {
+    if (uploading) return;
+
+    const permission =
+      await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permission.granted) {
+      Alert.alert(
+        'Permission required',
+        'Allow photo library access to choose a profile picture.'
+      );
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+
+    if (result.canceled || !result.assets?.[0]) return;
+
+    const asset = result.assets[0];
+    const size = asset.fileSize ?? 0;
+
+    if (size > 5 * 1024 * 1024) {
+      Alert.alert('Image too large', 'Choose an image smaller than 5 MB.');
+      return;
+    }
+
+    setPendingImage(asset.uri);
+    setImageFailed(false);
+  }
+
+  async function saveProfilePicture() {
+    if (!profile || !pendingImage || uploading) return;
+
+    setUploading(true);
+
+    try {
+      const manipulated = await ImageManipulator.manipulateAsync(
+        pendingImage,
+        [{ resize: { width: 512 } }],
+        {
+          compress: 0.7,
+          format: ImageManipulator.SaveFormat.JPEG,
+          base64: true,
+        }
+      );
+
+      if (!manipulated.base64) {
+        throw new Error('Could not process the selected image.');
+      }
+
+      const updated = await uploadProfilePicture(
+        profile.id,
+        manipulated.base64
+      );
+
+      setProfile(updated);
+      setPendingImage(null);
+      setAvatarUrl(updated.avatarUrl ?? null);
+      setImageFailed(false);
+
+      Alert.alert(
+        'Profile picture updated',
+        'Your new profile picture has been saved.'
+      );
+    } catch (error) {
+      Alert.alert(
+        'Could not upload picture',
+        error instanceof Error ? error.message : 'Please try again.'
+      );
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handleRemoveProfilePicture() {
+    if (!profile || uploading) return;
+
+    setUploading(true);
+
+    try {
+      const updated = await removeProfilePicture(profile.id);
+
+      setProfile(updated);
+      setPendingImage(null);
+      setAvatarUrl(null);
+      setImageFailed(false);
+
+      Alert.alert(
+        'Profile picture removed',
+        'Your profile picture has been removed.'
+      );
+    } catch (error) {
+      Alert.alert(
+        'Could not remove picture',
+        error instanceof Error ? error.message : 'Please try again.'
+      );
+    } finally {
+      setUploading(false);
     }
   }
 
@@ -186,9 +303,60 @@ export default function ProfileScreen() {
         {/* Profile header */}
         <View style={styles.profileHero}>
           <View style={styles.avatar}>
-            <Text style={styles.avatarText}>
-              {initials(profile.name)}
-            </Text>
+            {!imageFailed && (pendingImage || avatarUrl) ? (
+              <Image
+                key={pendingImage || avatarUrl || ''}
+                source={{ uri: pendingImage || avatarUrl || '' }}
+                style={styles.avatarImage}
+                resizeMode="cover"
+                onLoad={() => console.log('PROFILE IMAGE LOADED')}
+                onError={event =>
+                  console.log('PROFILE IMAGE ERROR:', event.nativeEvent.error)
+                }
+              />
+            ) : (
+              <Text style={styles.avatarText}>
+                {initials(profile.name)}
+              </Text>
+            )}
+          </View>
+
+          <View style={styles.avatarActions}>
+            <Pressable
+              style={styles.outlineButton}
+              onPress={pickProfilePicture}
+              disabled={uploading}
+            >
+              <Text style={styles.outlineButtonText}>
+                {profile.avatarUrl || pendingImage
+                  ? 'Replace Picture'
+                  : 'Add Picture'}
+              </Text>
+            </Pressable>
+
+            {pendingImage && (
+              <Pressable
+                style={styles.saveButton}
+                onPress={saveProfilePicture}
+                disabled={uploading}
+              >
+                {uploading ? (
+                  <ActivityIndicator color="#FFFFFF" />
+                ) : (
+                  <Text style={styles.saveButtonText}>Upload Picture</Text>
+                )}
+              </Pressable>
+            )}
+
+            {(pendingImage || profile.avatarUrl) && (
+              <Pressable
+                style={styles.outlineButton}
+                onPress={handleRemoveProfilePicture}
+                disabled={uploading}
+              >
+                <Text style={styles.outlineButtonText}>Remove Picture</Text>
+              </Pressable>
+            )}
           </View>
 
           <Text style={styles.profileName}>
@@ -419,6 +587,21 @@ const styles = StyleSheet.create({
     color: BLUE,
     fontSize: 27,
     fontWeight: '900',
+  },
+
+  avatarImage: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+  },
+
+  avatarActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginBottom: 4,
   },
 
   profileName: {
