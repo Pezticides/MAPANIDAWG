@@ -1,3 +1,4 @@
+/** Defines the web bottom-tab navigation with web-compatible tab components. */
 import {
   Tabs,
   TabList,

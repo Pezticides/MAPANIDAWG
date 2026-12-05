@@ -1,3 +1,4 @@
+/** Combines a themed row with explanatory hint text and an optional icon. */
 import type { ReactNode } from 'react';
 import { View, StyleSheet } from 'react-native';
 

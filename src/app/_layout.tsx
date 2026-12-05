@@ -1,4 +1,5 @@
 
+/** Wraps routed screens with app-wide providers and navigation configuration. */
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
 import { router, Stack, usePathname } from 'expo-router';

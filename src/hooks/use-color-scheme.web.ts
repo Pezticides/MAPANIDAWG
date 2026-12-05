@@ -1,3 +1,4 @@
+/** Supplies a static-rendering-safe color-scheme hook for web builds. */
 import { useSyncExternalStore } from 'react';
 import { useColorScheme as useRNColorScheme } from 'react-native';
 

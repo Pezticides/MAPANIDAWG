@@ -1,3 +1,4 @@
+/** Applies the active theme's text color and typography to native text. */
 import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
 
 import { Fonts, ThemeColor } from '@/constants/theme';

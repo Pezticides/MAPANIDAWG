@@ -1,3 +1,4 @@
+/** Applies the active theme's background color to a native view. */
 import { View, type ViewProps } from 'react-native';
 
 import { ThemeColor } from '@/constants/theme';

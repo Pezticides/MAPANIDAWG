@@ -1,3 +1,4 @@
+/** Verifies map-session state transitions without mounting the screen. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
 

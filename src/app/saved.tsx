@@ -1,4 +1,5 @@
 
+/** Shows the user's saved destinations and supports opening them on the map. */
 import React, { useCallback, useState } from 'react';
 import {
   View,

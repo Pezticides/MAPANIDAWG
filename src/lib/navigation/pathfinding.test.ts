@@ -1,3 +1,4 @@
+/** Tests graph loading and local A* route behavior against representative inputs. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';

@@ -1,3 +1,4 @@
+/** Adapts the bundled campus graph to the local A* route finder. */
 import campusGraphJson from '../../../assets/navigation/campus_graph.json';
 import {
   findAStarRoute,

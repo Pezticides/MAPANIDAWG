@@ -1,3 +1,4 @@
+/** Edge Function that proxies walking-route requests to the configured provider. */
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers':

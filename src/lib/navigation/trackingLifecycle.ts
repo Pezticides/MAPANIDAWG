@@ -1,3 +1,4 @@
+/** Owns GPS subscription cleanup across navigation start, stop, and replacement. */
 export type RemovableSubscription = {
   remove(): void;
 };

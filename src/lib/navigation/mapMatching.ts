@@ -1,3 +1,4 @@
+/** Matches noisy GPS positions to plausible segments on the active walking route. */
 import { haversineMeters, type GpsCoordinate } from './gpsFilter.ts';
 
 export type RouteSegment = {

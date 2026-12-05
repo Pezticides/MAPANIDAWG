@@ -1,4 +1,5 @@
 
+/** Converts Supabase user/profile data into the shape consumed by app screens. */
 import type { User } from '@supabase/supabase-js';
 import { decode } from 'base64-arraybuffer';
 import { supabase } from './supabase';

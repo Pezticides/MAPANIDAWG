@@ -1,3 +1,4 @@
+/** Edge Function that removes an authenticated user's account and related records. */
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
 
 const corsHeaders = {

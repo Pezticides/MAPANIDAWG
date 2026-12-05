@@ -1,3 +1,4 @@
+/** Calculates route progress and remaining distance from matched GPS positions. */
 import { haversineMeters, type GpsCoordinate } from './gpsFilter.ts';
 import type { SegmentMatch } from './mapMatching.ts';
 

@@ -1,3 +1,4 @@
+/** Displays the branded welcome screen and entry points into the app. */
 import React from 'react';
 import {
   ImageBackground,
@@ -32,8 +33,8 @@ export default function WelcomeScreen() {
               <Ionicons name="school" size={23} color="#FFFFFF" />
             </View>
             <View>
-              <Text style={styles.brandName}>USTP CDO</Text>
-              <Text style={styles.brandCaption}>CAMPUS NAVIGATOR</Text>
+              <Text style={styles.brandName}>TRAILBLAZING</Text>
+              <Text style={styles.brandCaption}>USTP CAMPUS MAPS</Text>
             </View>
             <View style={styles.locationPill}>
               <View style={styles.locationDot} />

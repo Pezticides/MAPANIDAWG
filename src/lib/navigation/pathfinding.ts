@@ -1,3 +1,4 @@
+/** Implements graph-based A* pathfinding for optional local route calculations. */
 export type GraphCoordinate = [number, number];
 
 export type GraphNode = {

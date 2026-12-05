@@ -1,3 +1,4 @@
+/** Holds shared authentication callback and account-verification helpers. */
 import type { User } from '@supabase/supabase-js';
 
 export const AUTH_CALLBACK_URL = 'ustpcampus://auth/callback';

@@ -1,4 +1,5 @@
 
+/** Loads and updates saved destinations for both guests and signed-in users. */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
 

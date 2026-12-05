@@ -1,3 +1,4 @@
+/** Presents the result and next steps for email confirmation. */
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -158,7 +159,7 @@ export default function EmailConfirmationScreen() {
           <Text style={[styles.description, { color: colors.secondaryText }]}>
             {deliveryFailure
               ? 'The signup request may have created your account, but the verification message was not delivered. Once email delivery is fixed, resend the confirmation link below.'
-              : 'We\u2019ve sent a verification link to your email address. Open your inbox and click the link to activate your USTP Campus Navigator account.'}
+              : 'We\u2019ve sent a verification link to your email address. Open your inbox and click the link to activate your TRAILBLAZING account.'}
           </Text>
 
           <View style={[styles.emailBox, { borderColor: colors.border }]}>

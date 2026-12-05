@@ -1,3 +1,4 @@
+/** Coordinates authentication deep links across listeners and app startup. */
 const AUTH_CALLBACK_PATTERN = /^ustpcampus:\/\/auth\/callback(?:[?#]|$)/i;
 
 type AuthCallbackListener = (url: string) => void;

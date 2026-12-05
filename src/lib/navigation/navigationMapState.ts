@@ -1,3 +1,4 @@
+/** Tracks map selection and active destination state independently of rendering. */
 import {
   isValidGpsCoordinate,
   type GpsCoordinate,

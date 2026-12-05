@@ -1,3 +1,4 @@
+/** Identifies the newest route request so stale asynchronous results can be ignored. */
 export class RouteRequestRevision {
   private revision = 0;
 

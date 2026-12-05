@@ -1,5 +1,7 @@
 
+/** Defines the shared location records used by search, map, details, and routing. */
 import { ImageSourcePropType } from 'react-native';
+import { customLocations } from './customLocations';
 
 export type CampusLocation = {
   id: string;
@@ -10,6 +12,14 @@ export type CampusLocation = {
   longitude: number;
   image?: ImageSourcePropType;
   isApproximate: boolean;
+  markerIcon?:
+    | 'home'
+    | 'briefcase'
+    | 'beer'
+    | 'bakery'
+    | 'help'
+    | 'home-heart'
+    | 'coffee';
 };
 
 export const CAMPUS_CENTER = {
@@ -259,4 +269,6 @@ export const campusLocations: CampusLocation[] = [
     image: require('../assets/images/MOVABLE CLASSROOM.jpg'),
     isApproximate: false,
   },
+  // Keep custom destinations in the shared list used by map and search UI.
+  ...customLocations,
 ];

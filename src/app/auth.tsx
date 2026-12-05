@@ -1,4 +1,5 @@
 
+/** Handles the sign-in and account-registration interface. */
 import React, { useState } from 'react';
 import {
   View,
@@ -208,7 +209,7 @@ export default function AuthScreen() {
 
           <Text style={styles.subtitle}>
             {mode === 'signin'
-              ? 'Sign in to your USTP Campus Navigator account.'
+              ? 'Sign in to your TRAILBLAZING account.'
               : 'Create an account to sync your saved campus locations.'}
           </Text>
 

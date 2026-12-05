@@ -1,3 +1,4 @@
+/** Verifies the WebView marker controller's movement, heading, and follow behavior. */
 import assert from 'node:assert/strict';
 import { runInNewContext } from 'node:vm';
 import test from 'node:test';

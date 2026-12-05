@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "image": "ustp-standard-map.png",
+  "calibration": {
+    "status": "not-calibrated",
+    "passedResidualThreshold": false,
+    "confidence": "low",
+    "controlPointCount": 5,
+    "averageErrorMeters": 64.264,
+    "maximumErrorMeters": 125.317,
+    "maximumAllowedAverageErrorMeters": 50.0,
+    "maximumAllowedControlPointErrorMeters": 100.0,
+    "controlPoints": [
+      {
+        "landmarkId": "building-47",
+        "landmarkName": "Technology Building",
+        "pixel": {
+          "x": 130.0,
+          "y": 64.0
+        },
+        "geographic": {
+          "latitude": 8.486913583535681,
+          "longitude": 124.65519799332067
+        },
+        "coordinateSource": "existing campusLocations.ts",
+        "confidence": "low",
+        "uncertainty": "The existing coordinate is a building map position, not a verified entrance."
+      },
+      {
+        "landmarkId": "building-43",
+        "landmarkName": "Drawing Building",
+        "pixel": {
+          "x": 430.0,
+          "y": 76.0
+        },
+        "geographic": {
+          "latitude": 8.484949621789301,
+          "longitude": 124.6570891212296
+        },
+        "coordinateSource": "existing campusLocations.ts",
+        "confidence": "low",
+        "uncertainty": "Image identity is visible, but the existing coordinate may represent a building center."
+      },
+      {
+        "landmarkId": "building-9",
+        "landmarkName": "ICT Building",
+        "pixel": {
+          "x": 530.0,
+          "y": 135.0
+        },
+        "geographic": {
+          "latitude": 8.486358187165562,
+          "longitude": 124.65727020103762
+        },
+        "coordinateSource": "existing campusLocations.ts",
+        "confidence": "low",
+        "uncertainty": "The marker position is used only as an approximate image landmark."
+      },
+      {
+        "landmarkId": "building-10",
+        "landmarkName": "Administrative Building",
+        "pixel": {
+          "x": 612.0,
+          "y": 169.0
+        },
+        "geographic": {
+          "latitude": 8.485992094859405,
+          "longitude": 124.6572460611573
+        },
+        "coordinateSource": "existing campusLocations.ts",
+        "confidence": "low",
+        "uncertainty": "The existing coordinate is not a verified entrance."
+      },
+      {
+        "landmarkId": "building-41",
+        "landmarkName": "Science Complex",
+        "pixel": {
+          "x": 292.0,
+          "y": 294.0
+        },
+        "geographic": {
+          "latitude": 8.485664159968808,
+          "longitude": 124.6560804072545
+        },
+        "coordinateSource": "existing campusLocations.ts",
+        "confidence": "low",
+        "uncertainty": "Approximate complex position only; marked approximate in campusLocations.ts."
+      }
+    ],
+    "residuals": [
+      {
+        "landmarkId": "building-47",
+        "converted": {
+          "latitude": 8.4864283518,
+          "longitude": 124.6553953676
+        },
+        "expected": {
+          "latitude": 8.486913583535681,
+          "longitude": 124.65519799332067
+        },
+        "errorMeters": 58.158
+      },
+      {
+        "landmarkId": "building-43",
+        "converted": {
+          "latitude": 8.486031183,
+          "longitude": 124.6567688384
+        },
+        "expected": {
+          "latitude": 8.484949621789301,
+          "longitude": 124.6570891212296
+        },
+        "errorMeters": 125.317
+      },
+      {
+        "landmarkId": "building-9",
+        "converted": {
+          "latitude": 8.4858255896,
+          "longitude": 124.6571894855
+        },
+        "expected": {
+          "latitude": 8.486358187165562,
+          "longitude": 124.65727020103762
+        },
+        "errorMeters": 59.884
+      },
+      {
+        "landmarkId": "building-10",
+        "converted": {
+          "latitude": 8.4856761425,
+          "longitude": 124.6575441361
+        },
+        "expected": {
+          "latitude": 8.485992094859405,
+          "longitude": 124.6572460611573
+        },
+        "errorMeters": 48.051
+      },
+      {
+        "landmarkId": "building-41",
+        "converted": {
+          "latitude": 8.4859163804,
+          "longitude": 124.6559859565
+        },
+        "expected": {
+          "latitude": 8.485664159968808,
+          "longitude": 124.6560804072545
+        },
+        "errorMeters": 29.908
+      }
+    ],
+    "latitudeCoefficients": [
+      -1.270657e-06,
+      -1.330978e-06,
+      8.486678719868
+    ],
+    "longitudeCoefficients": [
+      4.605273e-06,
+      -6.75936e-07,
+      124.654839941941
+    ],
+    "uncertainty": "Existing campus coordinates are approximate references, not surveyed building entrances. Converted coordinates require field verification."
+  },
+  "components": {
+    "count": 1,
+    "components": [
+      [
+        "ustp-admin-south",
+        "ustp-alumni-center",
+        "ustp-alumni-north",
+        "ustp-alumni-south",
+        "ustp-artists-admin",
+        "ustp-artists-drawing",
+        "ustp-artists-ict",
+        "ustp-artists-sagar",
+        "ustp-artists-west",
+        "ustp-central-cafeteria-east",
+        "ustp-central-cafeteria-west",
+        "ustp-central-cpsem",
+        "ustp-central-medical",
+        "ustp-central-science",
+        "ustp-central-science-east",
+        "ustp-central-science-west",
+        "ustp-central-student",
+        "ustp-drawing-south",
+        "ustp-educators-center",
+        "ustp-educators-east",
+        "ustp-educators-west",
+        "ustp-ict-south",
+        "ustp-scientists-drawing",
+        "ustp-scientists-ict",
+        "ustp-scientists-medical",
+        "ustp-scientists-sagar",
+        "ustp-scientists-west",
+        "ustp-technology-south"
+      ]
+    ]
+  },
+  "suspectedMissingConnections": [],
+  "convertedNodeCount": 0
+}

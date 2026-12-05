@@ -1,0 +1,64 @@
+{
+  "controlPoints": [
+    {
+      "landmarkId": "building-47",
+      "landmarkName": "Technology Building",
+      "pixel": {"x": 130, "y": 64},
+      "geographic": {
+        "latitude": 8.486913583535681,
+        "longitude": 124.65519799332067
+      },
+      "coordinateSource": "existing campusLocations.ts",
+      "confidence": "low",
+      "uncertainty": "The existing coordinate is a building map position, not a verified entrance."
+    },
+    {
+      "landmarkId": "building-43",
+      "landmarkName": "Drawing Building",
+      "pixel": {"x": 430, "y": 76},
+      "geographic": {
+        "latitude": 8.484949621789301,
+        "longitude": 124.6570891212296
+      },
+      "coordinateSource": "existing campusLocations.ts",
+      "confidence": "low",
+      "uncertainty": "Image identity is visible, but the existing coordinate may represent a building center."
+    },
+    {
+      "landmarkId": "building-9",
+      "landmarkName": "ICT Building",
+      "pixel": {"x": 530, "y": 135},
+      "geographic": {
+        "latitude": 8.486358187165562,
+        "longitude": 124.65727020103762
+      },
+      "coordinateSource": "existing campusLocations.ts",
+      "confidence": "low",
+      "uncertainty": "The marker position is used only as an approximate image landmark."
+    },
+    {
+      "landmarkId": "building-10",
+      "landmarkName": "Administrative Building",
+      "pixel": {"x": 612, "y": 169},
+      "geographic": {
+        "latitude": 8.485992094859405,
+        "longitude": 124.6572460611573
+      },
+      "coordinateSource": "existing campusLocations.ts",
+      "confidence": "low",
+      "uncertainty": "The existing coordinate is not a verified entrance."
+    },
+    {
+      "landmarkId": "building-41",
+      "landmarkName": "Science Complex",
+      "pixel": {"x": 292, "y": 294},
+      "geographic": {
+        "latitude": 8.485664159968808,
+        "longitude": 124.6560804072545
+      },
+      "coordinateSource": "existing campusLocations.ts",
+      "confidence": "low",
+      "uncertainty": "Approximate complex position only; marked approximate in campusLocations.ts."
+    }
+  ]
+}

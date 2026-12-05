@@ -1,3 +1,4 @@
+/** Defines the native bottom-tab navigation used by the app. */
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
 import { useColorScheme } from 'react-native';
 

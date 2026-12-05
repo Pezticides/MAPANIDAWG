@@ -1,4 +1,4 @@
-**USTP Campus Navigator — Requirements and Installation Guide**
+**TRAILBLAZING — Requirements and Installation Guide**
 **MAPANIDAWG INSTRACKTIONS**
 
 1. System Requirements

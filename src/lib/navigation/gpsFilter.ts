@@ -1,3 +1,4 @@
+/** Validates and smooths GPS readings to reject stale or noisy location fixes. */
 export type GpsCoordinate = {
   latitude: number;
   longitude: number;

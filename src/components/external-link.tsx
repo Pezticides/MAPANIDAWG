@@ -1,3 +1,4 @@
+/** Opens external links in the platform's browser presentation. */
 import { Href, Link } from 'expo-router';
 import { openBrowserAsync, WebBrowserPresentationStyle } from 'expo-web-browser';
 import { type ComponentProps } from 'react';

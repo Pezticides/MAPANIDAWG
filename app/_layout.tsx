@@ -1,3 +1,4 @@
+/** Configures the Expo Router stack and app-wide settings provider. */
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SettingsProvider, useSettings } from '../src/context/SettingsContext';

@@ -1,4 +1,5 @@
 
+/** Requests walking routes and normalizes provider responses for navigation. */
 export type Coordinates = {
   latitude: number;
   longitude: number;
@@ -47,6 +48,7 @@ function getRouteRequestConfig(): {
   const proxyUrl = process.env.EXPO_PUBLIC_ORS_PROXY_URL?.trim();
   const apiKey = process.env.EXPO_PUBLIC_ORS_API_KEY?.trim();
 
+  // Prefer the Supabase proxy so the routing-provider credential stays server-side.
   if (proxyUrl) {
     let parsedProxyUrl: URL;
     try {
@@ -121,6 +123,7 @@ export async function getWalkingRoute(
       method: 'POST',
       headers: requestConfig.headers,
       body: JSON.stringify({
+        // The directions API expects GeoJSON order: longitude, then latitude.
         coordinates: [
           [start.longitude, start.latitude],
           [destination.longitude, destination.latitude],
@@ -228,6 +231,7 @@ export async function getWalkingRoute(
   }
 
   const coordinates: Coordinates[] = rawCoordinates.map(
+    // Convert provider [longitude, latitude] tuples to app coordinate objects.
     ([longitude, latitude]) => ({ latitude, longitude })
   );
 

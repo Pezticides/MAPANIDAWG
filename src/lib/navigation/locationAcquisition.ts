@@ -1,3 +1,4 @@
+/** Obtains a usable current position while filtering weak and stale readings. */
 import {
   AccuracyAwareGpsFilter,
   GPS_FILTER_DEFAULTS,

@@ -1,4 +1,5 @@
 
+/** Initializes the shared Supabase client with React Native session persistence. */
 // Import the URL polyfill required by Supabase in React Native.
 import 'react-native-url-polyfill/auto';
 

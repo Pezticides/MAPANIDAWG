@@ -1,3 +1,4 @@
+/** Manages user preferences and persisted app settings. */
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -421,7 +422,7 @@ export default function SettingsScreen() {
             {t('settingsTitle')}
           </Text>
           <Text style={[styles.headerCaption, { color: colors.secondaryText }]}>
-            USTP CAMPUS NAVIGATOR
+            TRAILBLAZING
           </Text>
         </View>
         <View style={styles.topSpacer} />
@@ -785,7 +786,7 @@ export default function SettingsScreen() {
             />
             <SettingRow
               icon="information-circle-outline"
-              title="About USTP Campus Navigator"
+              title="About TRAILBLAZING"
               detail={`Version ${appVersion}`}
               colors={colors}
               onPress={() => router.push('/about')}
@@ -801,7 +802,7 @@ export default function SettingsScreen() {
             <Text style={styles.signOutText}>Sign out</Text>
           </Pressable>
           <Text style={[styles.footer, { color: colors.secondaryText }]}>
-            USTP CAMPUS NAVIGATOR · {appVersion}
+            TRAILBLAZING · {appVersion}
           </Text>
         </ScrollView>
       )}

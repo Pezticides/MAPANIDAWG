@@ -1,3 +1,4 @@
+/** Protects the active route from incidental map-selection changes. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {

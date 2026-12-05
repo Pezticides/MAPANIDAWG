@@ -1,3 +1,4 @@
+/** Presents app information and product branding. */
 import React from 'react';
 import {
   Alert,
@@ -174,11 +175,11 @@ export default function AboutScreen() {
 
         <View style={[styles.sectionCard, { backgroundColor: colors.card }]}>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>
-            About Campus Navigator
+            About TRAILBLAZING
           </Text>
 
           <Text style={[styles.paragraph, { color: colors.secondary }]}>
-            USTP Campus Navigator is a campus navigation application designed
+            TRAILBLAZING is a campus navigation application designed
             to help students, faculty, staff, and visitors explore the USTP
             Cagayan de Oro campus.
           </Text>
@@ -262,7 +263,7 @@ export default function AboutScreen() {
         </Pressable>
 
         <Text style={[styles.footer, { color: colors.secondary }]}>
-          USTP Campus Navigator
+          TRAILBLAZING
         </Text>
       </ScrollView>
     </SafeAreaView>

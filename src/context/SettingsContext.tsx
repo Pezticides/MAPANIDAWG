@@ -1,3 +1,4 @@
+/** Shares persisted appearance and preference settings across routed screens. */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, {
   createContext,

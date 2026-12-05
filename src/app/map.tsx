@@ -1,3 +1,4 @@
+/** Hosts the Leaflet map, location selection, and walking-navigation session UI. */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
@@ -228,6 +229,10 @@ function createMapHtml(preferences: MapPreferences) {
     .category-facility .category-icon {
       background: #F3E8FF;
       color: #9333EA;
+    }
+    .category-custom .category-icon {
+      background: #FCE7F3;
+      color: #BE185D;
     }
     .destination-icon {
       display: none;
@@ -466,12 +471,28 @@ function createMapHtml(preferences: MapPreferences) {
       svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 21v-4h6v4"/><path d="M8 7h1M15 7h1M8 11h1M15 11h1"/></svg>'
     }
   };
+  const customMarkerIcons = {
+    home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9"/><path d="M9 21v-7h6v7"/></svg>',
+    briefcase: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18M10 12v2h4v-2"/></svg>',
+    beer: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h12v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M17 10h2a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M5 5c0-2 2-2 2 0s2 2 2 0 2-2 2 0 2 2 2 0 2-2 2 0"/></svg>',
+    bakery: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13a8 8 0 0 1 16 0v7H4z"/><path d="M4 13h16M8 9v2M12 7v3M16 9v2"/></svg>',
+    help: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.7 1.2c-.8 1.1-2.3 1.4-2.3 3"/><path d="M12 17h.01"/></svg>',
+    'home-heart': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9"/><path d="M12 17s-3-1.8-3-3.5a1.7 1.7 0 0 1 3-1.1 1.7 1.7 0 0 1 3 1.1C15 15.2 12 17 12 17z"/></svg>',
+    coffee: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h14v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M18 11h1a2 2 0 0 1 0 4h-1M8 3c-1 1 1 1 0 3M13 3c-1 1 1 1 0 3"/></svg>'
+  };
   const destinationMarkerSvg =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V5"/><path d="M5 5h14l-2 4 2 4H5"/></svg>';
 
   function createCampusMarkerIcon(place) {
     const category = String(place.category || '').toLowerCase();
-    const icon = categoryMarkerIcons[category] || categoryMarkerIcons.facility;
+    // Custom places use their own glyph instead of inheriting a campus category icon.
+    const icon = place.markerIcon
+      ? {
+          className: 'custom',
+          svg: customMarkerIcons[place.markerIcon] ||
+            categoryMarkerIcons.facility.svg
+        }
+      : categoryMarkerIcons[category] || categoryMarkerIcons.facility;
 
     return L.divIcon({
       className: 'campus-marker-container',
@@ -522,7 +543,23 @@ function createMapHtml(preferences: MapPreferences) {
           escapeHtml(place.category)
         );
         marker.on('click', () => {
-          sendMessage({ type: 'marker', id: id });
+          // A single map tap cannot distinguish markers at exactly the same point.
+          const overlappingIds = [];
+          const clickedPosition = marker.getLatLng();
+          markers.forEach((candidate, candidateId) => {
+            const candidatePosition = candidate.getLatLng();
+            if (
+              Math.abs(candidatePosition.lat - clickedPosition.lat) < 0.00000001 &&
+              Math.abs(candidatePosition.lng - clickedPosition.lng) < 0.00000001
+            ) {
+              overlappingIds.push(candidateId);
+            }
+          });
+          if (overlappingIds.length > 1) {
+            sendMessage({ type: 'overlappingMarkers', ids: overlappingIds });
+          } else {
+            sendMessage({ type: 'marker', id: id });
+          }
         });
         markers.set(id, marker);
         marker._campusCategory = place.category;
@@ -1553,16 +1590,24 @@ export default function CampusMapScreen() {
   }, [query, category]);
 
   const mapLocations = useMemo(() => {
-    if (
-      (!isNavigating && !arrivalVisible) ||
-      !activeDestination ||
-      filtered.some(place => String(place.id) === String(activeDestination.id))
-    ) {
-      return filtered;
-    }
+    // Keep an open selection and the protected navigation destination visible
+    // even when the current search or category filter excludes them.
+    const retainedPlaces = [
+      selected,
+      (isNavigating || arrivalVisible) ? activeDestination : null,
+    ].filter(
+      (place): place is (typeof campusLocations)[number] => place !== null
+    );
+    const retainedIds = new Set(filtered.map(place => String(place.id)));
+    const additionalPlaces = retainedPlaces.filter(place => {
+      const id = String(place.id);
+      if (retainedIds.has(id)) return false;
+      retainedIds.add(id);
+      return true;
+    });
 
-    return [...filtered, activeDestination];
-  }, [filtered, isNavigating, arrivalVisible, activeDestination]);
+    return [...filtered, ...additionalPlaces];
+  }, [filtered, selected, isNavigating, arrivalVisible, activeDestination]);
 
   // Update markers without reloading the map.
   useEffect(() => {
@@ -1943,6 +1988,29 @@ export default function CampusMapScreen() {
 
       if (message.type === 'followResumed') {
         setFollowPaused(false);
+      }
+
+      if (message.type === 'overlappingMarkers') {
+        if (!shouldReplaceSelection(isNavigating) || !Array.isArray(message.ids)) {
+          return;
+        }
+        const overlappingPlaces = campusLocations.filter(place =>
+          message.ids.includes(String(place.id))
+        );
+        if (overlappingPlaces.length > 1) {
+          Alert.alert(
+            'Choose a location',
+            'These places share the same map position.',
+            [
+              { text: 'Cancel', style: 'cancel' },
+              ...overlappingPlaces.map(place => ({
+                text: place.name,
+                onPress: () => focusLocation(place),
+              })),
+            ]
+          );
+        }
+        return;
       }
 
       if (message.type === 'marker') {
@@ -2965,7 +3033,7 @@ export default function CampusMapScreen() {
                     <Text
                       style={[styles.drawerTitle, { color: colors.text }]}
                     >
-                      USTP CDO
+                      TRAILBLAZING
                     </Text>
 
                     <Text
@@ -2974,7 +3042,7 @@ export default function CampusMapScreen() {
                         { color: colors.secondaryText },
                       ]}
                     >
-                      CAMPUS NAVIGATOR
+                      USTP CAMPUS MAPS
                     </Text>
                   </View>
                 </View>

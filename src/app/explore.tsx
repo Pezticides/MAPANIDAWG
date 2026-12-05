@@ -1,4 +1,5 @@
 
+/** Lets users browse campus destinations outside the full map screen. */
 import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,

@@ -1,4 +1,5 @@
 
+/** Resolves a route parameter to a campus location detail screen. */
 import React from 'react';
 import {
   View,

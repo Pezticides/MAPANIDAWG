@@ -1,3 +1,4 @@
+/** Completes the deep-link callback after the authentication provider redirects. */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';

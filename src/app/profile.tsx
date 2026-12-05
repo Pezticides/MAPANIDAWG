@@ -1,4 +1,5 @@
 
+/** Displays the signed-in user's profile and account actions. */
 import React, { useCallback, useState } from 'react';
 import {
   View,

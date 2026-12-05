@@ -1,3 +1,4 @@
+/** Renders the animated brand mark on native platforms. */
 import { Image } from 'expo-image';
 import { hideAsync } from 'expo-splash-screen';
 import { useState } from 'react';

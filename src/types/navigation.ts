@@ -1,3 +1,4 @@
+/** Shared geographic, graph, and route types used by navigation modules. */
 export type GeoCoordinate = {
   latitude: number;
   longitude: number;

@@ -1,3 +1,4 @@
+/** Provides an animated disclosure row for content that can be expanded. */
 import { SymbolView } from 'expo-symbols';
 import { PropsWithChildren, useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';

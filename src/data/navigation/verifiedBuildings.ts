@@ -1,3 +1,4 @@
+/** Restricts verified route eligibility to campus buildings approved on site. */
 import { isValidGpsCoordinate } from '../../lib/navigation/gpsFilter.ts';
 
 // Explicit allowlist only. Empty until pedestrian entrances and

@@ -1,3 +1,4 @@
+/** Confirms arrival using consecutive, sufficiently close GPS readings. */
 export class ArrivalConfirmation {
   private readonly requiredReadings: number;
   private consecutiveReadings = 0;

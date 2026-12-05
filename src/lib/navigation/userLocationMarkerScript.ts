@@ -1,3 +1,4 @@
+/** Injected Leaflet controller for the animated GPS character and follow camera. */
 export const USER_LOCATION_MARKER_SCRIPT = String.raw`
 function createUserLocationMarkerController(L, map, options) {
   let marker = null;

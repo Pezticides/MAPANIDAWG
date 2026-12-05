@@ -1,3 +1,4 @@
+/** Verifies when a selected destination is eligible for walking navigation. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
 

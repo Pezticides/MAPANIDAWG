@@ -1,3 +1,4 @@
+/** Exercises the core navigation filters, progress calculations, and lifecycle rules. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
 

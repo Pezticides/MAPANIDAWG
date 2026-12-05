@@ -1,3 +1,4 @@
+/** Applies hysteresis to off-route readings to avoid rerouting on GPS noise. */
 export type OffRouteState = {
   consecutiveOffRoute: number;
   consecutiveOnRoute: number;

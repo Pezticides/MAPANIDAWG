@@ -1,3 +1,4 @@
+/** Covers GPS acquisition ordering, validity checks, and fallback behavior. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
