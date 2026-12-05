@@ -1,2 +1,5 @@
 [functions.delete-account]
 verify_jwt = true
+
+[functions.walking-route]
+verify_jwt = false

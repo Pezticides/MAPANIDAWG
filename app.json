@@ -13,7 +13,15 @@
       "expo-location",
       "expo-status-bar",
       "expo-image",
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#F4F7FB"
+        }
+      ],
       "expo-web-browser",
       "expo-font",
       [

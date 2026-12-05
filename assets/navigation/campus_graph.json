@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "graphStatus": "unverified",
+  "coordinateSystem": "EPSG:4326",
+  "nodes": [
+    {
+      "id": "building:building-3",
+      "latitude": 8.48609,
+      "longitude": 124.65826,
+      "nodeType": "building_entrance",
+      "associatedBuildingId": "building-3",
+      "verified": false
+    },
+    {
+      "id": "building:building-10",
+      "latitude": 8.485992094859405,
+      "longitude": 124.6572460611573,
+      "nodeType": "building_entrance",
+      "associatedBuildingId": "building-10",
+      "verified": true
+    },
+    {
+      "id": "building:building-14",
+      "latitude": 8.486240147154303,
+      "longitude": 124.65682416439887,
+      "nodeType": "building_entrance",
+      "associatedBuildingId": "building-14",
+      "verified": true
+    },
+    {
+      "id": "building:building-41",
+      "latitude": 8.485664159968808,
+      "longitude": 124.6560804072545,
+      "nodeType": "building_entrance",
+      "associatedBuildingId": "building-41",
+      "verified": false
+    },
+    {
+      "id": "building:building-47",
+      "latitude": 8.486913583535681,
+      "longitude": 124.65519799332067,
+      "nodeType": "building_entrance",
+      "associatedBuildingId": "building-47",
+      "verified": true
+    },
+    {
+      "id": "building:building-5",
+      "latitude": 8.48576681052975,
+      "longitude": 124.65749687356862,
+      "nodeType": "building_entrance",
+      "associatedBuildingId": "building-5",
+      "verified": true
+    },
+    {
+      "id": "building:building-9",
+      "latitude": 8.486358187165562,
+      "longitude": 124.65727020103762,
+      "nodeType": "building_entrance",
+      "associatedBuildingId": "building-9",
+      "verified": true
+    },
+    {
+      "id": "building:building-42",
+      "latitude": 8.48482228490759,
+      "longitude": 124.65676993835987,
+      "nodeType": "building_entrance",
+      "associatedBuildingId": "building-42",
+      "verified": false
+    },
+    {
+      "id": "building:building-43",
+      "latitude": 8.484949621789301,
+      "longitude": 124.6570891212296,
+      "nodeType": "building_entrance",
+      "associatedBuildingId": "building-43",
+      "verified": false
+    },
+    {
+      "id": "building:building-15",
+      "latitude": 8.486134644424983,
+      "longitude": 124.65644688845259,
+      "nodeType": "building_entrance",
+      "associatedBuildingId": "building-15",
+      "verified": true
+    },
+    {
+      "id": "building:building-16",
+      "latitude": 8.485842,
+      "longitude": 124.65644,
+      "nodeType": "building_entrance",
+      "associatedBuildingId": "building-16",
+      "verified": false
+    },
+    {
+      "id": "building:building-20",
+      "latitude": 8.485204,
+      "longitude": 124.6567697,
+      "nodeType": "building_entrance",
+      "associatedBuildingId": "building-20",
+      "verified": false
+    },
+    {
+      "id": "building:building-21",
+      "latitude": 8.48505,
+      "longitude": 124.6565,
+      "nodeType": "building_entrance",
+      "associatedBuildingId": "building-21",
+      "verified": false
+    },
+    {
+      "id": "building:building-23",
+      "latitude": 8.48663,
+      "longitude": 124.655804,
+      "nodeType": "building_entrance",
+      "associatedBuildingId": "building-23",
+      "verified": false
+    },
+    {
+      "id": "building:building-27",
+      "latitude": 8.486077,
+      "longitude": 124.65563,
+      "nodeType": "building_entrance",
+      "associatedBuildingId": "building-27",
+      "verified": false
+    },
+    {
+      "id": "building:building-51",
+      "latitude": 8.487129103574485,
+      "longitude": 124.65617156592654,
+      "nodeType": "building_entrance",
+      "associatedBuildingId": "building-51",
+      "verified": true
+    },
+    {
+      "id": "building:building-18",
+      "latitude": 8.48536936414219,
+      "longitude": 124.65721387228605,
+      "nodeType": "building_entrance",
+      "associatedBuildingId": "building-18",
+      "verified": true
+    },
+    {
+      "id": "building:building-19",
+      "latitude": 8.485077550709118,
+      "longitude": 124.65715821644972,
+      "nodeType": "building_entrance",
+      "associatedBuildingId": "building-19",
+      "verified": true
+    },
+    {
+      "id": "building:building-24",
+      "latitude": 8.486166602543717,
+      "longitude": 124.65545122421106,
+      "nodeType": "building_entrance",
+      "associatedBuildingId": "building-24",
+      "verified": false
+    },
+    {
+      "id": "building:building-25",
+      "latitude": 8.486312292473889,
+      "longitude": 124.65588785374032,
+      "nodeType": "building_entrance",
+      "associatedBuildingId": "building-25",
+      "verified": true
+    },
+    {
+      "id": "building:building-26",
+      "latitude": 8.486410788272485,
+      "longitude": 124.65613028807715,
+      "nodeType": "building_entrance",
+      "associatedBuildingId": "building-26",
+      "verified": true
+    },
+    {
+      "id": "building:building-28",
+      "latitude": 8.48598276912622,
+      "longitude": 124.65596274972758,
+      "nodeType": "building_entrance",
+      "associatedBuildingId": "building-28",
+      "verified": true
+    },
+    {
+      "id": "building:movable-classroom",
+      "latitude": 8.486640705329465,
+      "longitude": 124.65685941127226,
+      "nodeType": "building_entrance",
+      "associatedBuildingId": "movable-classroom",
+      "verified": true
+    }
+  ],
+  "edges": []
+}

@@ -3,12 +3,15 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
 import { router, Stack, usePathname } from 'expo-router';
 import * as Linking from 'expo-linking';
+import { preventAutoHideAsync, hideAsync } from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import type { Session } from '@supabase/supabase-js';
 import { SettingsProvider, useSettings } from '../context/SettingsContext';
 import { supabase } from '../lib/supabase';
 import { publishAuthCallbackUrl } from '../lib/authCallbackLinks';
 import { isEmailVerified } from '../lib/authUtils';
+
+void preventAutoHideAsync();
 
 function AppNavigation() {
   const { colors, resolvedTheme } = useSettings();
@@ -77,6 +80,12 @@ function AppNavigation() {
       subscription.remove();
     };
   }, []);
+
+  useEffect(() => {
+    if (authReady) {
+      void hideAsync();
+    }
+  }, [authReady]);
 
   useEffect(() => {
     if (!authReady) return;

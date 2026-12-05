@@ -44,6 +44,8 @@ import {
   shouldReplaceSelection,
   shouldClearRouteOnFocus,
 } from '../lib/navigation/selectionGuard';
+import { RouteRequestRevision } from '../lib/navigation/routeRequestRevision';
+import { USER_LOCATION_MARKER_SCRIPT } from '../lib/navigation/userLocationMarkerScript';
 
 const BLUE = '#1A73E8';
 
@@ -76,6 +78,25 @@ const BLUE = '#1A73E8';
     return earthRadius *
       2 *
       Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
+  }
+
+  function calculateBearingDegrees(from: Coordinates, to: Coordinates): number {
+    const toRadians = (value: number) => (value * Math.PI) / 180;
+    const toDegrees = (value: number) => (value * 180) / Math.PI;
+    const latitude1 = toRadians(from.latitude);
+    const latitude2 = toRadians(to.latitude);
+    const deltaLongitude = toRadians(to.longitude - from.longitude);
+    const y = Math.sin(deltaLongitude) * Math.cos(latitude2);
+    const x =
+      Math.cos(latitude1) * Math.sin(latitude2) -
+      Math.sin(latitude1) * Math.cos(latitude2) * Math.cos(deltaLongitude);
+    return (toDegrees(Math.atan2(y, x)) + 360) % 360;
+  }
+
+  function smoothBearing(previous: number | null, next: number): number {
+    if (previous === null) return next;
+    const delta = ((next - previous + 540) % 360) - 180;
+    return (previous + delta * 0.3 + 360) % 360;
   }
 
   function findNearestRoutePoint(
@@ -258,33 +279,99 @@ function createMapHtml(preferences: MapPreferences) {
     .campus-marker.destination .marker-label {
       display: block;
     }
-    .user-location {
+    .user-walker {
       position: relative;
-      width: 32px;
-      height: 32px;
+      width: 42px;
+      height: 48px;
     }
-    .user-location-pulse {
+    .walker-shadow {
+      position: absolute;
+      left: 10px;
+      bottom: 5px;
+      width: 22px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.28);
+      filter: blur(1px);
+    }
+    .walker-heading {
       position: absolute;
       inset: 0;
-      border-radius: 50%;
-      background: rgba(37, 99, 235, 0.22);
-      animation: user-location-pulse 1.8s ease-out infinite;
+      transform-origin: 50% 80%;
+      transition: transform 280ms ease-out;
+      will-change: transform;
     }
-    .user-location-dot {
+    .walker-character {
       position: absolute;
-      top: 8px;
-      left: 8px;
-      z-index: 1;
-      width: 16px;
-      height: 16px;
-      border: 3px solid #FFFFFF;
-      border-radius: 50%;
-      background: #2563EB;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+      inset: 1px 3px 4px;
+      display: grid;
+      place-items: center;
+      transform-origin: 50% 90%;
+      animation: walker-idle 2.2s ease-in-out infinite;
     }
-    @keyframes user-location-pulse {
-      0% { transform: scale(0.65); opacity: 0.85; }
-      75%, 100% { transform: scale(1.5); opacity: 0; }
+    .walker-svg {
+      width: 36px;
+      height: 44px;
+      overflow: visible;
+      filter: drop-shadow(0 1px 1px rgba(15, 23, 42, 0.3));
+    }
+    .walker-head {
+      fill: #F7CDAA;
+      stroke: #FFFFFF;
+      stroke-width: 1.5;
+    }
+    .walker-torso,
+    .walker-arm,
+    .walker-leg,
+    .walker-backpack {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 4.2;
+    }
+    .walker-torso {
+      stroke: #2563EB;
+    }
+    .walker-arm {
+      stroke: #F7CDAA;
+      transform-box: fill-box;
+      transform-origin: 50% 0;
+    }
+    .walker-leg {
+      stroke: #334155;
+      transform-box: fill-box;
+      transform-origin: 50% 0;
+    }
+    .walker-backpack {
+      stroke: #F59E0B;
+      stroke-width: 3;
+    }
+    .walker-character.is-moving {
+      animation: walker-bob 420ms ease-in-out infinite;
+    }
+    .walker-character.is-moving .walker-arm-left,
+    .walker-character.is-moving .walker-leg-right {
+      animation: walker-step-forward 420ms ease-in-out infinite alternate;
+    }
+    .walker-character.is-moving .walker-arm-right,
+    .walker-character.is-moving .walker-leg-left {
+      animation: walker-step-back 420ms ease-in-out infinite alternate;
+    }
+    @keyframes walker-idle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-1px); }
+    }
+    @keyframes walker-bob {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(-1.5px) scaleY(1.015); }
+    }
+    @keyframes walker-step-forward {
+      from { transform: rotate(-24deg); }
+      to { transform: rotate(24deg); }
+    }
+    @keyframes walker-step-back {
+      from { transform: rotate(24deg); }
+      to { transform: rotate(-24deg); }
     }
   </style>
 </head>
@@ -292,6 +379,8 @@ function createMapHtml(preferences: MapPreferences) {
 <div id="map"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
+  ${USER_LOCATION_MARKER_SCRIPT}
+
   const initialLocations = ${locationsJson};
   let mapPreferences = ${preferencesJson};
   let showCampusMarkers = mapPreferences.showMarkers;
@@ -308,10 +397,26 @@ function createMapHtml(preferences: MapPreferences) {
 
   let tileLayer;
   const markers = new Map();
-  let userMarker = null;
+  let userLocationController = null;
   let walkingRouteLayer = null;
+  let walkingRouteCasingLayer = null;
   let traveledRouteLayer = null;
   let navigationActive = false;
+  let activeNavigationSession = null;
+  let followingUser = true;
+
+  userLocationController = createUserLocationMarkerController(L, map, {
+    now: () => Date.now(),
+    frameNow: () => performance.now(),
+    requestFrame: callback => requestAnimationFrame(callback),
+    cancelFrame: frame => cancelAnimationFrame(frame),
+    maximumAccuracyMeters: 40,
+    maximumReadingAgeMs: 15000,
+    maximumFutureSkewMs: 5000,
+    getActiveSession: () => activeNavigationSession,
+    isFollowingUser: () => followingUser,
+    isLocationVisible: () => showCurrentLocation || navigationActive,
+  });
 
   function setBaseLayer(type) {
     if (tileLayer) map.removeLayer(tileLayer);
@@ -378,18 +483,6 @@ function createMapHtml(preferences: MapPreferences) {
       iconSize: [36, 36],
       iconAnchor: [18, 18],
       popupAnchor: [0, -20]
-    });
-  }
-
-  function createUserLocationIcon() {
-    return L.divIcon({
-      className: 'user-location-container',
-      html: '<div class="user-location">' +
-        '<span class="user-location-pulse"></span>' +
-        '<span class="user-location-dot"></span>' +
-        '</div>',
-      iconSize: [32, 32],
-      iconAnchor: [16, 16]
     });
   }
 
@@ -483,13 +576,7 @@ function createMapHtml(preferences: MapPreferences) {
       }
     });
 
-    if (userMarker) {
-      if (showCurrentLocation || navigationActive) {
-        userMarker.addTo(map);
-      } else {
-        map.removeLayer(userMarker);
-      }
-    }
+    userLocationController?.setVisible(false);
 
     map.setZoom(preferences.defaultZoom);
   }
@@ -508,37 +595,43 @@ function createMapHtml(preferences: MapPreferences) {
     map.flyTo([lat, lng], zoom || 19, { duration: 0.5 });
   }
 
-  function showUserLocation(lat, lng) {
-    updateUserLocation(lat, lng, false);
-    if (showCurrentLocation) focusLocation(lat, lng, 18);
+  function showUserLocation(lat, lng, accuracyMeters, timestampMs) {
+    updateUserLocation(
+      lat,
+      lng,
+      false,
+      navigationActive ? activeNavigationSession : null,
+      accuracyMeters || 5,
+      timestampMs || Date.now(),
+      null,
+      false,
+      true
+    );
+    if (showCurrentLocation && !navigationActive) focusLocation(lat, lng, 18);
   }
 
-  function updateUserLocation(lat, lng, follow) {
-    const position = [lat, lng];
-
-    if (!userMarker) {
-      userMarker = L.marker(position, {
-        icon: createUserLocationIcon(),
-        zIndexOffset: 2000
-      });
-
-      userMarker.bindPopup('Your location');
-    } else {
-      userMarker.setLatLng(position);
-    }
-
-    if (showCurrentLocation || navigationActive) {
-      userMarker.addTo(map);
-    } else {
-      map.removeLayer(userMarker);
-    }
-
-    if (follow) {
-      map.panTo(position, {
-        animate: true,
-        duration: 0.3
-      });
-    }
+  function updateUserLocation(
+    lat,
+    lng,
+    follow,
+    sessionId,
+    accuracyMeters,
+    timestampMs,
+    headingDegrees,
+    moving,
+    forceVisible
+  ) {
+    return userLocationController.update(
+      lat,
+      lng,
+      follow,
+      sessionId,
+      accuracyMeters,
+      timestampMs,
+      forceVisible,
+      headingDegrees,
+      moving
+    );
   }
 
   function drawWalkingRoute(coordinates, fit) {
@@ -551,6 +644,18 @@ function createMapHtml(preferences: MapPreferences) {
       point.latitude,
       point.longitude
     ]);
+
+    if (walkingRouteCasingLayer) {
+      walkingRouteCasingLayer.setLatLngs(points);
+    } else {
+      walkingRouteCasingLayer = L.polyline(points, {
+        color: '#FFFFFF',
+        weight: 11,
+        opacity: 0.95,
+        lineCap: 'round',
+        lineJoin: 'round'
+      }).addTo(map);
+    }
 
     if (walkingRouteLayer) {
       walkingRouteLayer.setLatLngs(points);
@@ -572,18 +677,39 @@ function createMapHtml(preferences: MapPreferences) {
     }
   }
 
-  function setNavigationActive(active) {
+  function setNavigationActive(active, sessionId) {
     navigationActive = active;
-    if (userMarker) {
-      if (showCurrentLocation || navigationActive) {
-        userMarker.addTo(map);
-      } else {
-        map.removeLayer(userMarker);
-      }
+    activeNavigationSession = active ? sessionId : null;
+    if (active) {
+      userLocationController?.ensureVisible();
+    } else {
+      userLocationController?.setCharacterMotion(false, null);
+      userLocationController?.setVisible(false);
     }
   }
 
+  function setFollowingUser(active) {
+    followingUser = active;
+  }
+
+  function recenterUser() {
+    const position = userLocationController?.getPosition();
+    if (!position) return false;
+    followingUser = true;
+    map.stop();
+    map.panTo([position.latitude, position.longitude], {
+      animate: true,
+      duration: 0.35
+    });
+    sendMessage({ type: 'followResumed' });
+    return true;
+  }
+
   function clearWalkingRoute() {
+    if (walkingRouteCasingLayer) {
+      map.removeLayer(walkingRouteCasingLayer);
+      walkingRouteCasingLayer = null;
+    }
     if (walkingRouteLayer) {
       map.removeLayer(walkingRouteLayer);
       walkingRouteLayer = null;
@@ -626,6 +752,12 @@ function createMapHtml(preferences: MapPreferences) {
   map.on('click', () => {
     sendMessage({ type: 'mapPress' });
   });
+  map.on('dragstart', () => {
+    if (!navigationActive || !followingUser) return;
+    followingUser = false;
+    map.stop();
+    sendMessage({ type: 'followPaused' });
+  });
 
   window.setCampusData = setCampusData;
   window.focusLocation = focusLocation;
@@ -635,6 +767,8 @@ function createMapHtml(preferences: MapPreferences) {
   window.drawWalkingRoute = drawWalkingRoute;
   window.clearWalkingRoute = clearWalkingRoute;
   window.setNavigationActive = setNavigationActive;
+  window.setFollowingUser = setFollowingUser;
+  window.recenterUser = recenterUser;
   window.updateRouteProgress = updateRouteProgress;
 
   setCampusData(initialLocations, null, null);
@@ -668,12 +802,20 @@ export default function CampusMapScreen() {
   const [savedLoaded, setSavedLoaded] = useState(false);
   const [walkingRoute, setWalkingRoute] =
     useState<WalkingRoute | null>(null);
+  const [activeDestination, setActiveDestination] =
+    useState<(typeof campusLocations)[number] | null>(null);
+  const [navigationStatus, setNavigationStatus] =
+    useState<'IDLE' | 'ROUTE_PREVIEW' | 'NAVIGATING' | 'ARRIVED' | 'ENDING'>('IDLE');
+  const [gpsStatus, setGpsStatus] =
+    useState<'Acquiring GPS' | 'GPS Ready' | 'Weak GPS Signal' | 'GPS Signal Lost' | 'Recalculating Route' | 'Offline' | 'Destination Reached'>('Acquiring GPS');
+  const [arrivalVisible, setArrivalVisible] = useState(false);
 
   const [routeLoading, setRouteLoading] = useState(false);
   const [isNavigating, setIsNavigating] = useState(false);
   const [isRerouting, setIsRerouting] = useState(false);
   const [manualRecalculating, setManualRecalculating] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
+  const [followPaused, setFollowPaused] = useState(false);
 
   const [activeStepIndex, setActiveStepIndex] = useState(0);
 
@@ -684,6 +826,10 @@ export default function CampusMapScreen() {
   // Three-position draggable bottom sheet.
   const [sheetLevel, setSheetLevel] = useState(0);
   const sheetExpanded = sheetLevel > 0;
+  const displayedPlace =
+    isNavigating || arrivalVisible
+      ? activeDestination ?? selected
+      : selected;
   const screenHeight = Dimensions.get('window').height;
 
   const sheetSnapPoints = useMemo(
@@ -808,7 +954,28 @@ export default function CampusMapScreen() {
 
   const walkingRouteRef = useRef<WalkingRoute | null>(walkingRoute);
   const selectedRef = useRef<typeof selected>(selected);
+  const activeDestinationRef =
+    useRef<(typeof campusLocations)[number] | null>(activeDestination);
   const navigationSessionRef = useRef(0);
+  const routeRequestRevisionRef = useRef(new RouteRequestRevision());
+  const lastKnownGpsRef = useRef<{
+    latitude: number;
+    longitude: number;
+    accuracyMeters: number;
+    timestampMs: number;
+    headingDegrees: number | null;
+    moving: boolean;
+  } | null>(null);
+  const lastRestoredLocationMapLoadIdRef = useRef(-1);
+  const lastCharacterGpsRef = useRef<{
+    latitude: number;
+    longitude: number;
+    timestampMs: number;
+  } | null>(null);
+  const movingStateRef = useRef(false);
+  const movingReadingsRef = useRef(0);
+  const stationaryReadingsRef = useRef(0);
+  const characterHeadingRef = useRef<number | null>(null);
 
   const offRouteCountRef = useRef(0);
   const rerouteInProgressRef = useRef(false);
@@ -816,15 +983,25 @@ export default function CampusMapScreen() {
 
   const [mapHtml] = useState(() => createMapHtml(mapPreferences));
 
+  // Shared navigation exit used by End Navigation, arrival, and GPS failures.
   function finishNavigation() {
     navigationSessionRef.current += 1;
     locationSubscription.current?.remove();
     locationSubscription.current = null;
 
     setIsNavigating(false);
+    setFollowPaused(false);
     setFocusMode(false);
     setOffRoute(false);
     setIsRerouting(false);
+    setNavigationStatus('IDLE');
+    setGpsStatus('Acquiring GPS');
+    setActiveDestination(null);
+    activeDestinationRef.current = null;
+    setSelected(null);
+    setWalkingRoute(null);
+    walkingRouteRef.current = null;
+    routeRequestRevisionRef.current.invalidate();
 
     offRouteCountRef.current = 0;
     rerouteInProgressRef.current = false;
@@ -833,6 +1010,19 @@ export default function CampusMapScreen() {
   }
 
   function stopNavigation() {
+    setNavigationStatus('ENDING');
+    Alert.alert(
+      'End navigation?',
+      'Your active walking route and navigation guidance will be stopped.',
+      [
+        { text: 'Continue Navigation', style: 'cancel', onPress: () => setNavigationStatus('NAVIGATING') },
+        { text: 'End Navigation', style: 'destructive', onPress: finishNavigation },
+      ]
+    );
+  }
+
+  function finishArrival() {
+    setArrivalVisible(false);
     finishNavigation();
   }
 
@@ -846,7 +1036,7 @@ export default function CampusMapScreen() {
         return;
       }
 
-      const destinationPlace = selectedRef.current;
+      const destinationPlace = activeDestinationRef.current;
       if (!destinationPlace) return;
 
       const session = navigationSessionRef.current;
@@ -868,12 +1058,17 @@ export default function CampusMapScreen() {
           longitude: destinationPlace.longitude,
         };
 
+        const requestRevision =
+          routeRequestRevisionRef.current.begin();
         const newRoute = await getWalkingRoute(
           currentPosition,
           destination
         );
 
-        if (session !== navigationSessionRef.current) {
+        if (
+          session !== navigationSessionRef.current ||
+          !routeRequestRevisionRef.current.isCurrent(requestRevision)
+        ) {
           return;
         }
 
@@ -886,6 +1081,7 @@ export default function CampusMapScreen() {
 
         offRouteCountRef.current = 0;
         setOffRoute(false);
+        setGpsStatus('GPS Ready');
 
         const firstInstruction =
           newRoute.steps[0]?.instruction ??
@@ -903,6 +1099,7 @@ export default function CampusMapScreen() {
         });
       } catch (error) {
         console.error('Automatic rerouting failed:', error);
+        setGpsStatus('Offline');
 
         Speech.stop().then(() => {
           Speech.speak(
@@ -918,10 +1115,11 @@ export default function CampusMapScreen() {
     []
   );
 
+  // Manual route recalculation from the user's current GPS location.
   async function recalculateRoute() {
     if (
       !isNavigating ||
-      !selectedRef.current ||
+      !activeDestinationRef.current ||
       rerouteInProgressRef.current ||
       manualRecalculating
     ) {
@@ -956,14 +1154,21 @@ export default function CampusMapScreen() {
         longitude: position.coords.longitude,
       };
 
-      const destinationPlace = selectedRef.current;
+      const destinationPlace = activeDestinationRef.current;
 
+      const requestRevision =
+        routeRequestRevisionRef.current.begin();
       const newRoute = await getWalkingRoute(currentPosition, {
         latitude: destinationPlace.latitude,
         longitude: destinationPlace.longitude,
       });
 
-      if (session !== navigationSessionRef.current) return;
+      if (
+        session !== navigationSessionRef.current ||
+        !routeRequestRevisionRef.current.isCurrent(requestRevision)
+      ) {
+        return;
+      }
 
       walkingRouteRef.current = newRoute;
       setWalkingRoute(newRoute);
@@ -972,6 +1177,7 @@ export default function CampusMapScreen() {
       setActiveStepIndex(0);
       setRemainingDistance(newRoute.distance);
       setOffRoute(false);
+      setGpsStatus('GPS Ready');
       offRouteCountRef.current = 0;
       lastRerouteAtRef.current = Date.now();
 
@@ -1003,7 +1209,15 @@ export default function CampusMapScreen() {
   }, [selected]);
 
   useEffect(() => {
-    if (!isNavigating || !walkingRoute || !selected) {
+    activeDestinationRef.current = activeDestination;
+  }, [activeDestination]);
+
+  useEffect(() => {
+    if (
+      !isNavigating ||
+      !walkingRouteRef.current ||
+      !selectedRef.current
+    ) {
       return;
     }
 
@@ -1020,9 +1234,7 @@ export default function CampusMapScreen() {
           'Location permission required',
           'GPS permission is needed for walking navigation.'
         );
-
-        setIsNavigating(false);
-        setFocusMode(false);
+        setGpsStatus('GPS Signal Lost');
         return;
       }
 
@@ -1038,7 +1250,7 @@ export default function CampusMapScreen() {
           }
 
           const route = walkingRouteRef.current;
-          const destinationPlace = selectedRef.current;
+          const destinationPlace = activeDestinationRef.current;
 
           if (!route || !destinationPlace) {
             return;
@@ -1049,21 +1261,114 @@ export default function CampusMapScreen() {
             longitude: position.coords.longitude,
           };
 
-          // Update the user's location marker.
+          // Ignore inaccurate GPS readings for navigation decisions.
+          const gpsAccuracy = position.coords.accuracy ?? 999;
+
+          if (
+            !Number.isFinite(gpsAccuracy) ||
+            gpsAccuracy <= 0 ||
+            gpsAccuracy > 40 ||
+            !Number.isFinite(position.timestamp)
+          ) {
+            setGpsStatus('Weak GPS Signal');
+            return;
+          }
+          setGpsStatus('GPS Ready');
+
+          const timestampMs = position.timestamp;
+          const previousGps = lastCharacterGpsRef.current;
+          const elapsedSeconds = previousGps
+            ? (timestampMs - previousGps.timestampMs) / 1000
+            : 0;
+          const displacement = previousGps
+            ? calculateDistanceMeters(previousGps, currentPosition)
+            : 0;
+          const speed = position.coords.speed;
+          let movementReading: boolean | null = null;
+          if (Number.isFinite(speed) && speed !== null && speed >= 0) {
+            if (speed >= 0.8) movementReading = true;
+            else if (speed <= 0.3) movementReading = false;
+          } else if (
+            previousGps &&
+            elapsedSeconds > 0.3 &&
+            elapsedSeconds < 15
+          ) {
+            const estimatedSpeed = displacement / elapsedSeconds;
+            if (displacement >= 2.5 && estimatedSpeed >= 0.8) {
+              movementReading = true;
+            } else if (estimatedSpeed <= 0.25) {
+              movementReading = false;
+            }
+          }
+
+          if (movementReading === true) {
+            movingReadingsRef.current += 1;
+            stationaryReadingsRef.current = 0;
+            if (movingReadingsRef.current >= 2) {
+              movingStateRef.current = true;
+            }
+          } else if (movementReading === false) {
+            stationaryReadingsRef.current += 1;
+            movingReadingsRef.current = 0;
+            if (stationaryReadingsRef.current >= 3) {
+              movingStateRef.current = false;
+            }
+          }
+
+          const sensorHeading = position.coords.heading;
+          const headingIsReliable =
+            gpsAccuracy <= 25 &&
+            Number.isFinite(sensorHeading) &&
+            sensorHeading !== null &&
+            sensorHeading >= 0 &&
+            (typeof speed === 'number' && Number.isFinite(speed)
+              ? speed >= 0.8
+              : displacement >= 2.5);
+          const derivedHeadingIsReliable =
+            gpsAccuracy <= 25 &&
+            previousGps !== null &&
+            displacement >= 2.5 &&
+            elapsedSeconds > 0.3 &&
+            elapsedSeconds < 15 &&
+            displacement / elapsedSeconds >= 0.8;
+          if (headingIsReliable) {
+            characterHeadingRef.current = smoothBearing(
+              characterHeadingRef.current,
+              sensorHeading
+            );
+          } else if (derivedHeadingIsReliable && previousGps) {
+            characterHeadingRef.current = smoothBearing(
+              characterHeadingRef.current,
+              calculateBearingDegrees(previousGps, currentPosition)
+            );
+          }
+
+          const characterReading = {
+            ...currentPosition,
+            accuracyMeters: gpsAccuracy,
+            timestampMs,
+            headingDegrees: characterHeadingRef.current,
+            moving: movingStateRef.current,
+          };
+          lastKnownGpsRef.current = characterReading;
+          lastCharacterGpsRef.current = {
+            ...currentPosition,
+            timestampMs,
+          };
+
           mapRef.current?.injectJavaScript(
             `window.updateUserLocation(
               ${currentPosition.latitude},
               ${currentPosition.longitude},
+              true,
+              ${session},
+              ${gpsAccuracy},
+              ${timestampMs},
+              ${characterReading.headingDegrees ?? 'null'},
+              ${characterReading.moving},
               true
             ); true;`
           );
-
-          // Ignore inaccurate GPS readings for navigation decisions.
-          const gpsAccuracy = position.coords.accuracy ?? 999;
-
-          if (gpsAccuracy > 40) {
-            return;
-          }
 
           // Find the closest point on the current route.
           const nearest = findNearestRoutePoint(
@@ -1099,7 +1404,15 @@ export default function CampusMapScreen() {
           );
 
           if (destinationDistance <= 15) {
-            finishNavigation();
+            setArrivalVisible(true);
+            setNavigationStatus('ARRIVED');
+            setGpsStatus('Destination Reached');
+            setIsNavigating(false);
+            setOffRoute(false);
+            setIsRerouting(false);
+            locationSubscription.current?.remove();
+            locationSubscription.current = null;
+            routeRequestRevisionRef.current.invalidate();
 
             Speech.stop().then(() => {
               Speech.speak(
@@ -1128,6 +1441,7 @@ export default function CampusMapScreen() {
           // Three consecutive readings trigger automatic rerouting.
           if (offRouteCountRef.current >= 3) {
             setOffRoute(true);
+            setGpsStatus('Recalculating Route');
             void rerouteFromCurrentLocation(currentPosition);
             return;
           }
@@ -1178,14 +1492,12 @@ export default function CampusMapScreen() {
 
     startGpsTracking().catch(error => {
       console.error('GPS tracking error:', error);
+      setGpsStatus('GPS Signal Lost');
 
       Alert.alert(
         'Navigation error',
-        'Could not start GPS tracking.'
+        'GPS is unavailable. Your route is still saved; restore location access to continue live guidance.'
       );
-
-      setIsNavigating(false);
-      setFocusMode(false);
     });
 
     return () => {
@@ -1242,15 +1554,15 @@ export default function CampusMapScreen() {
 
   const mapLocations = useMemo(() => {
     if (
-      !isNavigating ||
-      !selected ||
-      filtered.some(place => String(place.id) === String(selected.id))
+      (!isNavigating && !arrivalVisible) ||
+      !activeDestination ||
+      filtered.some(place => String(place.id) === String(activeDestination.id))
     ) {
       return filtered;
     }
 
-    return [...filtered, selected];
-  }, [filtered, isNavigating, selected]);
+    return [...filtered, activeDestination];
+  }, [filtered, isNavigating, arrivalVisible, activeDestination]);
 
   // Update markers without reloading the map.
   useEffect(() => {
@@ -1262,13 +1574,15 @@ export default function CampusMapScreen() {
       selected ? String(selected.id) : null
     );
     const destinationId = JSON.stringify(
-      isNavigating && selected ? String(selected.id) : null
+      (isNavigating || arrivalVisible) && activeDestination
+        ? String(activeDestination.id)
+        : null
     );
 
     mapRef.current?.injectJavaScript(
       `window.setCampusData(${data}, ${selectedId}, ${destinationId}); true;`
     );
-  }, [mapLocations, selected, isNavigating, mapReady, mapLoadId]);
+  }, [mapLocations, selected, activeDestination, isNavigating, arrivalVisible, mapReady, mapLoadId]);
 
   useEffect(() => {
     if (!mapReady) return;
@@ -1317,9 +1631,39 @@ export default function CampusMapScreen() {
     if (!mapReady) return;
 
     mapRef.current?.injectJavaScript(
-      `window.setNavigationActive(${isNavigating}); true;`
+      `window.setNavigationActive(
+        ${isNavigating},
+        ${isNavigating ? navigationSessionRef.current : 'null'}
+      );
+      window.setFollowingUser(${isNavigating && !followPaused}); true;`
     );
-  }, [isNavigating, mapReady, mapLoadId]);
+  }, [isNavigating, followPaused, mapReady, mapLoadId]);
+
+  useEffect(() => {
+    if (
+      !mapReady ||
+      lastRestoredLocationMapLoadIdRef.current === mapLoadId
+    ) {
+      return;
+    }
+    lastRestoredLocationMapLoadIdRef.current = mapLoadId;
+    const reading = lastKnownGpsRef.current;
+    if (!reading) return;
+
+    mapRef.current?.injectJavaScript(
+      `window.updateUserLocation(
+        ${reading.latitude},
+        ${reading.longitude},
+        ${isNavigating && !followPaused},
+        ${isNavigating ? navigationSessionRef.current : 'null'},
+        ${reading.accuracyMeters},
+        ${reading.timestampMs},
+        ${reading.headingDegrees ?? 'null'},
+        ${reading.moving},
+        true
+      ); true;`
+    );
+  }, [mapReady, mapLoadId, isNavigating, followPaused]);
 
   async function toggleSaved(placeId: string | number) {
     if (!savedLoaded) {
@@ -1403,11 +1747,28 @@ export default function CampusMapScreen() {
       }
 
       const position = await Location.getCurrentPositionAsync({});
+      const accuracyMeters = position.coords.accuracy ?? 999;
+      const timestampMs = position.timestamp || Date.now();
+      lastKnownGpsRef.current = {
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+        accuracyMeters,
+        timestampMs,
+        headingDegrees: null,
+        moving: false,
+      };
+      lastCharacterGpsRef.current = {
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+        timestampMs,
+      };
 
       mapRef.current?.injectJavaScript(
         `window.showUserLocation(
           ${position.coords.latitude},
-          ${position.coords.longitude}
+          ${position.coords.longitude},
+          ${accuracyMeters},
+          ${timestampMs}
         ); true;`
       );
     } catch (error) {
@@ -1418,6 +1779,13 @@ export default function CampusMapScreen() {
         'Check your device location settings and try again.'
       );
     }
+  }
+
+  function resumeGpsFollow() {
+    setFollowPaused(false);
+    mapRef.current?.injectJavaScript(
+      'window.setFollowingUser(true); window.recenterUser(); true;'
+    );
   }
 
   function startNavigation() {
@@ -1437,13 +1805,22 @@ export default function CampusMapScreen() {
     setActiveStepIndex(0);
     setRemainingDistance(walkingRoute.distance);
     setOffRoute(false);
+    setActiveDestination(selected);
+    activeDestinationRef.current = selected;
+    setNavigationStatus('NAVIGATING');
+    setGpsStatus('Acquiring GPS');
 
     navigationSessionRef.current += 1;
+    routeRequestRevisionRef.current.invalidate();
     setIsNavigating(true);
+    setFollowPaused(false);
     snapSheet(1);
 
     mapRef.current?.injectJavaScript(
-      'window.updateRouteProgress(null); true;'
+      `window.setNavigationActive(true, ${navigationSessionRef.current});
+       window.setFollowingUser(true);
+       window.recenterUser();
+       window.updateRouteProgress(null); true;`
     );
 
     const firstInstruction =
@@ -1468,6 +1845,9 @@ export default function CampusMapScreen() {
 
     try {
       setRouteLoading(true);
+      const requestRevision =
+        routeRequestRevisionRef.current.begin();
+      const destinationPlace = selected;
 
       // Request permission to access the user's location.
       const permission =
@@ -1490,18 +1870,30 @@ export default function CampusMapScreen() {
         latitude: position.coords.latitude,
         longitude: position.coords.longitude,
       };
+      const accuracyMeters = position.coords.accuracy ?? 999;
+      const timestampMs = position.timestamp || Date.now();
+      lastKnownGpsRef.current = {
+        ...start,
+        accuracyMeters,
+        timestampMs,
+        headingDegrees: null,
+        moving: false,
+      };
+      lastCharacterGpsRef.current = { ...start, timestampMs };
 
       // Destination is the selected campus location.
       const destination = {
-        latitude: selected.latitude,
-        longitude: selected.longitude,
+        latitude: destinationPlace.latitude,
+        longitude: destinationPlace.longitude,
       };
 
       // Show the user's current location on the map.
       mapRef.current?.injectJavaScript(
         `window.showUserLocation(
           ${start.latitude},
-          ${start.longitude}
+          ${start.longitude},
+          ${accuracyMeters},
+          ${timestampMs}
         ); true;`
       );
 
@@ -1511,7 +1903,12 @@ export default function CampusMapScreen() {
         destination
       );
 
+      if (!routeRequestRevisionRef.current.isCurrent(requestRevision)) {
+        return;
+      }
+
       setWalkingRoute(route);
+      setNavigationStatus(isNavigating ? 'NAVIGATING' : 'ROUTE_PREVIEW');
 
     } catch (error) {
       console.error('Walking route error:', error);
@@ -1539,6 +1936,14 @@ export default function CampusMapScreen() {
   function handleMapMessage(event: { nativeEvent: { data: string } }) {
     try {
       const message = JSON.parse(event.nativeEvent.data);
+
+      if (message.type === 'followPaused') {
+        setFollowPaused(true);
+      }
+
+      if (message.type === 'followResumed') {
+        setFollowPaused(false);
+      }
 
       if (message.type === 'marker') {
         const place = campusLocations.find(
@@ -1765,8 +2170,39 @@ export default function CampusMapScreen() {
           </View>
         )}
 
+        {isNavigating && followPaused && (
+          <View
+            style={[
+              styles.recenterControl,
+              {
+                top: focusMode
+                  ? Math.round(screenHeight * 0.5)
+                  : query.length > 0
+                    ? 140
+                    : 205,
+              },
+            ]}
+            pointerEvents="box-none"
+          >
+            <Pressable
+              style={[
+                styles.recenterButton,
+                { backgroundColor: colors.card, borderColor: colors.border },
+              ]}
+              onPress={resumeGpsFollow}
+              accessibilityRole="button"
+              accessibilityLabel="Resume GPS follow and recenter map"
+            >
+              <Ionicons name="navigate" size={18} color={BLUE} />
+              <Text style={[styles.recenterButtonText, { color: colors.text }]}>
+                Recenter
+              </Text>
+            </Pressable>
+          </View>
+        )}
+
         {/* SELECTED LOCATION — compact by default, expandable by dragging the handle */}
-        {selected && !focusMode && (
+        {displayedPlace && !focusMode && (
           <Animated.View
             style={[
               styles.placeCard,
@@ -1784,15 +2220,15 @@ export default function CampusMapScreen() {
             </View>
 
             <View style={styles.locationInfo}>
-              {selected.image && (
+              {displayedPlace.image && (
                 <Image
-                  source={selected.image}
+                  source={displayedPlace.image}
                   style={[
                     styles.locationPhoto,
                     sheetLevel === 0 && styles.locationPhotoPeek,
                   ]}
                   resizeMode="cover"
-                  accessibilityLabel={`${selected.name} photo`}
+                  accessibilityLabel={`${displayedPlace.name} photo`}
                 />
               )}
 
@@ -1808,17 +2244,17 @@ export default function CampusMapScreen() {
                     style={[styles.locationTitle, { color: colors.text }]}
                     numberOfLines={2}
                   >
-                    {selected.name}
+                    {displayedPlace.name}
                   </Text>
                   <Text
                     style={[styles.locationCategory, { color: BLUE }]}
                     numberOfLines={1}
                   >
-                    {selected.category} · USTP CDO
+                    {displayedPlace.category} · USTP CDO
                   </Text>
                 </View>
 
-                {!isNavigating && (
+                {!isNavigating && !arrivalVisible && (
                   <Pressable
                     style={[
                       styles.closePlaceButton,
@@ -1845,7 +2281,7 @@ export default function CampusMapScreen() {
                     { color: colors.secondaryText },
                   ]}
                 >
-                  {selected.description}
+                  {displayedPlace.description}
                 </Text>
               )}
             </View>
@@ -1988,11 +2424,11 @@ export default function CampusMapScreen() {
                           styles.saveButton,
                           { backgroundColor: colors.surface },
                         ]}
-                        onPress={() => toggleSaved(selected.id)}
+                        onPress={() => toggleSaved(displayedPlace.id)}
                       >
                         <Ionicons
                           name={
-                            savedIds.includes(String(selected.id))
+                            savedIds.includes(String(displayedPlace.id))
                               ? 'bookmark'
                               : 'bookmark-outline'
                           }
@@ -2000,7 +2436,7 @@ export default function CampusMapScreen() {
                           color={BLUE}
                         />
                         <Text style={styles.saveText}>
-                          {savedIds.includes(String(selected.id)) ? 'Saved' : 'Save'}
+                          {savedIds.includes(String(displayedPlace.id)) ? 'Saved' : 'Save'}
                         </Text>
                       </Pressable>
                     </>
@@ -2192,11 +2628,11 @@ export default function CampusMapScreen() {
                         styles.expandedSaveButton,
                         { backgroundColor: colors.surface },
                       ]}
-                      onPress={() => toggleSaved(selected.id)}
+                      onPress={() => toggleSaved(displayedPlace.id)}
                     >
                       <Ionicons
                         name={
-                          savedIds.includes(String(selected.id))
+                          savedIds.includes(String(displayedPlace.id))
                             ? 'bookmark'
                             : 'bookmark-outline'
                         }
@@ -2204,7 +2640,7 @@ export default function CampusMapScreen() {
                         color={BLUE}
                       />
                       <Text style={styles.saveText}>
-                        {savedIds.includes(String(selected.id))
+                        {savedIds.includes(String(displayedPlace.id))
                           ? 'Saved'
                           : 'Save location'}
                       </Text>
@@ -2251,7 +2687,7 @@ export default function CampusMapScreen() {
           </Animated.View>
         )}
 
-        {!selected && !focusMode && (
+        {!displayedPlace && !focusMode && (
           <View
             style={[
               styles.placeCard,
@@ -2273,7 +2709,7 @@ export default function CampusMapScreen() {
           </View>
         )}
 
-        {focusMode && isNavigating && walkingRoute && selected && (
+        {focusMode && isNavigating && walkingRoute && displayedPlace && (
           <View style={styles.focusModeContainer} pointerEvents="box-none">
             <View style={styles.focusTopRow}>
               <View
@@ -2284,14 +2720,24 @@ export default function CampusMapScreen() {
               >
                 <View style={styles.focusLiveDot} />
                 <View>
-                  <Text style={styles.focusLiveText}>NAVIGATION ACTIVE</Text>
+                  <Text style={styles.focusLiveText}>
+                    {navigationStatus === 'ARRIVED'
+                      ? 'DESTINATION REACHED'
+                      : navigationStatus === 'ENDING'
+                        ? 'ENDING NAVIGATION'
+                        : 'NAVIGATION ACTIVE'}
+                  </Text>
                   <Text
                     style={[
                       styles.focusLiveCaption,
                       { color: colors.secondaryText },
                     ]}
                   >
-                    GPS guidance is on
+                    {gpsStatus === 'GPS Ready'
+                      ? followPaused
+                        ? 'Follow paused · Recenter available'
+                        : 'Following location'
+                      : gpsStatus}
                   </Text>
                 </View>
               </View>
@@ -2381,7 +2827,7 @@ export default function CampusMapScreen() {
                     style={[styles.focusDestination, { color: colors.text }]}
                     numberOfLines={2}
                   >
-                    {selected.name}
+                    {displayedPlace.name}
                   </Text>
                 </View>
               </View>
@@ -2455,6 +2901,37 @@ export default function CampusMapScreen() {
               >
                 <Ionicons name="stop-circle" size={20} color="#FFFFFF" />
                 <Text style={styles.focusEndButtonText}>End Navigation</Text>
+              </Pressable>
+            </View>
+          </View>
+        )}
+
+        {arrivalVisible && activeDestination && (
+          <View style={styles.arrivalOverlay}>
+            <View
+              style={[
+                styles.arrivalCard,
+                { backgroundColor: colors.card, borderColor: colors.border },
+              ]}
+            >
+              <View style={styles.arrivalIcon}>
+                <Ionicons name="flag" size={28} color="#FFFFFF" />
+              </View>
+              <Text style={[styles.arrivalTitle, { color: colors.text }]}>
+                You have arrived
+              </Text>
+              <Text
+                style={[styles.arrivalDestination, { color: colors.secondaryText }]}
+              >
+                {activeDestination.name}
+              </Text>
+              <Pressable
+                style={styles.arrivalFinishButton}
+                onPress={finishArrival}
+                accessibilityRole="button"
+                accessibilityLabel="Finish navigation"
+              >
+                <Text style={styles.arrivalFinishText}>Finish</Text>
               </Pressable>
             </View>
           </View>
@@ -2672,6 +3149,55 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     backgroundColor: '#E7EDF2',
   },
+  arrivalOverlay: {
+    ...StyleSheet.absoluteFill,
+    zIndex: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(15, 23, 42, 0.32)',
+    padding: 24,
+  },
+  arrivalCard: {
+    width: '100%',
+    maxWidth: 360,
+    borderRadius: 24,
+    borderWidth: 1,
+    alignItems: 'center',
+    padding: 24,
+  },
+  arrivalIcon: {
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    backgroundColor: '#16834A',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 14,
+  },
+  arrivalTitle: {
+    fontSize: 24,
+    fontWeight: '900',
+  },
+  arrivalDestination: {
+    fontSize: 16,
+    fontWeight: '700',
+    marginTop: 6,
+    textAlign: 'center',
+  },
+  arrivalFinishButton: {
+    height: 52,
+    width: '100%',
+    borderRadius: 14,
+    backgroundColor: BLUE,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 20,
+  },
+  arrivalFinishText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '900',
+  },
   topBar: {
     position: 'absolute',
     top: 12,
@@ -2764,6 +3290,30 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.12,
     shadowRadius: 5,
+  },
+  recenterControl: {
+    position: 'absolute',
+    right: 16,
+    zIndex: 20,
+  },
+  recenterButton: {
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: 22,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    elevation: 6,
+    shadowColor: '#102A43',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.16,
+    shadowRadius: 5,
+  },
+  recenterButtonText: {
+    fontSize: 13,
+    fontWeight: '800',
   },
   categories: {
     position: 'absolute',

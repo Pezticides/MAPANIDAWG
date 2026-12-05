@@ -272,7 +272,7 @@ export default function SettingsScreen() {
   }
 
   function confirmSignOut() {
-    Alert.alert('Sign out?', 'You can sign in again at any time.', [
+    Alert.alert('Sign out?', 'You will return to the welcome screen.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Sign out',
@@ -280,6 +280,7 @@ export default function SettingsScreen() {
         onPress: async () => {
           try {
             await signOutLocalProfile();
+            router.replace('/');
           } catch (error) {
             Alert.alert(
               'Could not sign out',

@@ -2,6 +2,7 @@
   "extends": "expo/tsconfig.base.json",
   "compilerOptions": {
     "strict": true,
+    "allowImportingTsExtensions": true,
     "baseUrl": ".",
     "ignoreDeprecations": "6.0",
     "paths": {
@@ -16,6 +17,7 @@
     "data/**/*"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "src/**/*.test.ts"
   ]
 }

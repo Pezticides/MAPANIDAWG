@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "status": "preliminary-uncalibrated",
+  "coordinateSystem": "local-image",
+  "sourceScreenshots": [
+    "standard-map",
+    "satellite"
+  ],
+  "calibration": {
+    "status": "not-calibrated",
+    "confidence": "low",
+    "reason": "A complete aerial image and sufficiently reliable geographic reference points are not available."
+  },
+  "paths": [
+    {
+      "name": "Scientists Street",
+      "nodeIds": ["ustp-scientists-west","ustp-scientists-medical","ustp-scientists-sagar","ustp-scientists-drawing","ustp-scientists-ict"],
+      "estimated": true,
+      "verified": false,
+      "confidence": "low",
+      "sourceScreenshotIds": ["standard-map","satellite"]
+    },
+    {
+      "name": "Artists Street",
+      "nodeIds": ["ustp-artists-west","ustp-artists-sagar","ustp-artists-drawing","ustp-artists-ict","ustp-artists-admin"],
+      "estimated": true,
+      "verified": false,
+      "confidence": "low",
+      "sourceScreenshotIds": ["standard-map","satellite"]
+    },
+    {
+      "name": "Alumni Street",
+      "nodeIds": ["ustp-alumni-north","ustp-alumni-center","ustp-alumni-south"],
+      "estimated": true,
+      "verified": false,
+      "confidence": "low",
+      "sourceScreenshotIds": ["standard-map","satellite"]
+    },
+    {
+      "name": "Educators Avenue",
+      "nodeIds": ["ustp-educators-west","ustp-educators-center","ustp-educators-east"],
+      "estimated": true,
+      "verified": false,
+      "confidence": "low",
+      "sourceScreenshotIds": ["standard-map","satellite"]
+    },
+    {
+      "name": "Central campus connectors",
+      "nodeIds": ["ustp-central-cpsem","ustp-central-medical","ustp-central-science-west","ustp-central-science","ustp-central-science-east","ustp-central-cafeteria-east","ustp-central-student","ustp-central-cafeteria-west","ustp-alumni-center","ustp-alumni-south","ustp-educators-center"],
+      "estimated": true,
+      "verified": false,
+      "confidence": "low",
+      "sourceScreenshotIds": ["standard-map","satellite"]
+    }
+  ],
+  "pathCandidates": [
+    {
+      "name": "Scientists Street",
+      "geometry": [],
+      "estimated": true,
+      "verified": false,
+      "confidence": "low",
+      "sourceScreenshotIds": ["standard-map"]
+    },
+    {
+      "name": "Artists Street",
+      "geometry": [],
+      "estimated": true,
+      "verified": false,
+      "confidence": "low",
+      "sourceScreenshotIds": ["standard-map"]
+    },
+    {
+      "name": "Alumni Street",
+      "geometry": [],
+      "estimated": true,
+      "verified": false,
+      "confidence": "low",
+      "sourceScreenshotIds": ["standard-map"]
+    },
+    {
+      "name": "Educators Avenue",
+      "geometry": [],
+      "estimated": true,
+      "verified": false,
+      "confidence": "low",
+      "sourceScreenshotIds": ["standard-map"]
+    }
+  ],
+  "traceNote": "No pedestrian geometry is populated. Visible blue lines in the app screenshot are existing routing output and are not treated as surveyed walkways."
+}

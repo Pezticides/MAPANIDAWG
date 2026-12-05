@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "graphStatus": "test_fixture",
+  "coordinateSystem": "EPSG:4326",
+  "nodes": [
+    {"id": "A", "latitude": 8.48550, "longitude": 124.65600, "nodeType": "walkway", "associatedBuildingId": null, "verified": true},
+    {"id": "B", "latitude": 8.48560, "longitude": 124.65610, "nodeType": "walkway", "associatedBuildingId": null, "verified": true},
+    {"id": "C", "latitude": 8.48570, "longitude": 124.65620, "nodeType": "walkway", "associatedBuildingId": null, "verified": true},
+    {"id": "D", "latitude": 8.48580, "longitude": 124.65630, "nodeType": "walkway", "associatedBuildingId": null, "verified": true}
+  ],
+  "edges": [
+    {"id": "AB", "startNodeId": "A", "endNodeId": "B", "geometry": [[8.48550,124.65600],[8.48560,124.65610]], "lengthMeters": 15.0, "restrictions": {"restricted": false, "accessible": true, "direction": "bidirectional"}, "verified": true},
+    {"id": "BC", "startNodeId": "B", "endNodeId": "C", "geometry": [[8.48560,124.65610],[8.48570,124.65620]], "lengthMeters": 15.0, "restrictions": {"restricted": true, "accessible": false, "direction": "bidirectional"}, "verified": true},
+    {"id": "CD", "startNodeId": "C", "endNodeId": "D", "geometry": [[8.48570,124.65620],[8.48580,124.65630]], "lengthMeters": 15.0, "restrictions": {"restricted": false, "accessible": true, "direction": "bidirectional"}, "verified": true},
+    {"id": "AD", "startNodeId": "A", "endNodeId": "D", "geometry": [[8.48550,124.65600],[8.48580,124.65630]], "lengthMeters": 45.0, "restrictions": {"restricted": false, "accessible": true, "direction": "bidirectional"}, "verified": true}
+  ]
+}

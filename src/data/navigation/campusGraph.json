@@ -1,0 +1,1419 @@
+{
+  "schemaVersion": 1,
+  "status": "preliminary-uncalibrated",
+  "coordinateSystem": "local-image",
+  "canonicalImage": "ustp-standard-map.png",
+  "canonicalImageSize": {
+    "width": 824,
+    "height": 622
+  },
+  "calibration": {
+    "status": "not-calibrated",
+    "confidence": "low",
+    "referencePoints": [
+      {
+        "latitude": 8.486913583535681,
+        "longitude": 124.65519799332067
+      },
+      {
+        "latitude": 8.484949621789301,
+        "longitude": 124.6570891212296
+      },
+      {
+        "latitude": 8.486358187165562,
+        "longitude": 124.65727020103762
+      },
+      {
+        "latitude": 8.485992094859405,
+        "longitude": 124.6572460611573
+      },
+      {
+        "latitude": 8.485664159968808,
+        "longitude": 124.6560804072545
+      }
+    ],
+    "controlPoints": [
+      {
+        "landmarkId": "building-47",
+        "landmarkName": "Technology Building",
+        "pixel": {
+          "x": 130.0,
+          "y": 64.0
+        },
+        "geographic": {
+          "latitude": 8.486913583535681,
+          "longitude": 124.65519799332067
+        },
+        "coordinateSource": "existing campusLocations.ts",
+        "confidence": "low",
+        "uncertainty": "The existing coordinate is a building map position, not a verified entrance."
+      },
+      {
+        "landmarkId": "building-43",
+        "landmarkName": "Drawing Building",
+        "pixel": {
+          "x": 430.0,
+          "y": 76.0
+        },
+        "geographic": {
+          "latitude": 8.484949621789301,
+          "longitude": 124.6570891212296
+        },
+        "coordinateSource": "existing campusLocations.ts",
+        "confidence": "low",
+        "uncertainty": "Image identity is visible, but the existing coordinate may represent a building center."
+      },
+      {
+        "landmarkId": "building-9",
+        "landmarkName": "ICT Building",
+        "pixel": {
+          "x": 530.0,
+          "y": 135.0
+        },
+        "geographic": {
+          "latitude": 8.486358187165562,
+          "longitude": 124.65727020103762
+        },
+        "coordinateSource": "existing campusLocations.ts",
+        "confidence": "low",
+        "uncertainty": "The marker position is used only as an approximate image landmark."
+      },
+      {
+        "landmarkId": "building-10",
+        "landmarkName": "Administrative Building",
+        "pixel": {
+          "x": 612.0,
+          "y": 169.0
+        },
+        "geographic": {
+          "latitude": 8.485992094859405,
+          "longitude": 124.6572460611573
+        },
+        "coordinateSource": "existing campusLocations.ts",
+        "confidence": "low",
+        "uncertainty": "The existing coordinate is not a verified entrance."
+      },
+      {
+        "landmarkId": "building-41",
+        "landmarkName": "Science Complex",
+        "pixel": {
+          "x": 292.0,
+          "y": 294.0
+        },
+        "geographic": {
+          "latitude": 8.485664159968808,
+          "longitude": 124.6560804072545
+        },
+        "coordinateSource": "existing campusLocations.ts",
+        "confidence": "low",
+        "uncertainty": "Approximate complex position only; marked approximate in campusLocations.ts."
+      }
+    ],
+    "averageErrorMeters": 64.264,
+    "maximumErrorMeters": 125.317,
+    "passedResidualThreshold": false,
+    "note": "No building entrance is approved. Existing campus coordinates are approximate landmarks only."
+  },
+  "sourceScreenshots": [
+    {
+      "id": "standard-map",
+      "label": "USTP standard map",
+      "status": "supplied",
+      "imageSource": "docs/campus-reference/ustp-standard-map.png",
+      "size": {
+        "width": 824,
+        "height": 622
+      }
+    },
+    {
+      "id": "satellite",
+      "label": "USTP satellite map",
+      "status": "supplied",
+      "imageSource": "docs/campus-reference/ustp-satellite-map.png",
+      "size": {
+        "width": 792,
+        "height": 554
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "ustp-artists-west",
+      "localCoordinate": {
+        "x": 260,
+        "y": 140
+      },
+      "type": "walkway",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "traceNote": "West end candidate of Artists Street."
+    },
+    {
+      "id": "ustp-artists-sagar",
+      "localCoordinate": {
+        "x": 340,
+        "y": 136
+      },
+      "type": "intersection",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "traceNote": "Artists and Scientists Street vicinity."
+    },
+    {
+      "id": "ustp-artists-drawing",
+      "localCoordinate": {
+        "x": 430,
+        "y": 145
+      },
+      "type": "intersection",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "associatedBuildingId": "building-43",
+      "traceNote": "Near Drawing Building; entrance not identified."
+    },
+    {
+      "id": "ustp-artists-ict",
+      "localCoordinate": {
+        "x": 530,
+        "y": 150
+      },
+      "type": "intersection",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "associatedBuildingId": "building-9",
+      "traceNote": "Near ICT Building; entrance not identified."
+    },
+    {
+      "id": "ustp-artists-admin",
+      "localCoordinate": {
+        "x": 620,
+        "y": 190
+      },
+      "type": "walkway",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "associatedBuildingId": "building-10",
+      "traceNote": "Near Administrative Building; entrance not identified."
+    },
+    {
+      "id": "ustp-scientists-west",
+      "localCoordinate": {
+        "x": 165,
+        "y": 205
+      },
+      "type": "walkway",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "traceNote": "West segment of Scientists Street."
+    },
+    {
+      "id": "ustp-scientists-medical",
+      "localCoordinate": {
+        "x": 230,
+        "y": 220
+      },
+      "type": "intersection",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "associatedBuildingId": "building-27",
+      "traceNote": "Near Medical Clinic; entrance not identified."
+    },
+    {
+      "id": "ustp-scientists-sagar",
+      "localCoordinate": {
+        "x": 310,
+        "y": 185
+      },
+      "type": "intersection",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "traceNote": "Scientists Street and central north path candidate."
+    },
+    {
+      "id": "ustp-scientists-drawing",
+      "localCoordinate": {
+        "x": 410,
+        "y": 170
+      },
+      "type": "intersection",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "associatedBuildingId": "building-43",
+      "traceNote": "Near Drawing Building; entrance not identified."
+    },
+    {
+      "id": "ustp-scientists-ict",
+      "localCoordinate": {
+        "x": 500,
+        "y": 165
+      },
+      "type": "intersection",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "associatedBuildingId": "building-9",
+      "traceNote": "Near ICT Building; entrance not identified."
+    },
+    {
+      "id": "ustp-alumni-north",
+      "localCoordinate": {
+        "x": 520,
+        "y": 210
+      },
+      "type": "walkway",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "traceNote": "North end candidate for Alumni Street."
+    },
+    {
+      "id": "ustp-alumni-center",
+      "localCoordinate": {
+        "x": 520,
+        "y": 310
+      },
+      "type": "intersection",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "traceNote": "Central candidate along Alumni Street."
+    },
+    {
+      "id": "ustp-alumni-south",
+      "localCoordinate": {
+        "x": 520,
+        "y": 410
+      },
+      "type": "walkway",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "traceNote": "South end candidate for Alumni Street."
+    },
+    {
+      "id": "ustp-educators-west",
+      "localCoordinate": {
+        "x": 145,
+        "y": 510
+      },
+      "type": "walkway",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "traceNote": "West end candidate for Educators Avenue."
+    },
+    {
+      "id": "ustp-educators-center",
+      "localCoordinate": {
+        "x": 355,
+        "y": 500
+      },
+      "type": "intersection",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "traceNote": "Central candidate along Educators Avenue."
+    },
+    {
+      "id": "ustp-educators-east",
+      "localCoordinate": {
+        "x": 570,
+        "y": 510
+      },
+      "type": "walkway",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "traceNote": "East end candidate for Educators Avenue."
+    },
+    {
+      "id": "ustp-central-cpsem",
+      "localCoordinate": {
+        "x": 170,
+        "y": 350
+      },
+      "type": "intersection",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "associatedBuildingId": "building-24",
+      "traceNote": "Near CPSEM/Trade Building area; entrance not identified."
+    },
+    {
+      "id": "ustp-central-medical",
+      "localCoordinate": {
+        "x": 230,
+        "y": 300
+      },
+      "type": "intersection",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "associatedBuildingId": "building-27",
+      "traceNote": "Near Medical Clinic; entrance not identified."
+    },
+    {
+      "id": "ustp-central-science-west",
+      "localCoordinate": {
+        "x": 280,
+        "y": 330
+      },
+      "type": "walkway",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "associatedBuildingId": "building-41",
+      "traceNote": "West approach near USTP Science Complex; entrance not identified."
+    },
+    {
+      "id": "ustp-central-science",
+      "localCoordinate": {
+        "x": 350,
+        "y": 300
+      },
+      "type": "intersection",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "associatedBuildingId": "building-41",
+      "traceNote": "Central candidate around USTP Science Complex."
+    },
+    {
+      "id": "ustp-central-science-east",
+      "localCoordinate": {
+        "x": 430,
+        "y": 330
+      },
+      "type": "walkway",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "associatedBuildingId": "building-41",
+      "traceNote": "East approach near USTP Science Complex."
+    },
+    {
+      "id": "ustp-central-student",
+      "localCoordinate": {
+        "x": 360,
+        "y": 410
+      },
+      "type": "intersection",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "traceNote": "Central campus courtyard candidate."
+    },
+    {
+      "id": "ustp-central-cafeteria-west",
+      "localCoordinate": {
+        "x": 300,
+        "y": 390
+      },
+      "type": "intersection",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "associatedBuildingId": "building-20",
+      "traceNote": "West cafeteria approach; entrance not identified."
+    },
+    {
+      "id": "ustp-central-cafeteria-east",
+      "localCoordinate": {
+        "x": 440,
+        "y": 390
+      },
+      "type": "intersection",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "associatedBuildingId": "building-20",
+      "traceNote": "East cafeteria approach; entrance not identified."
+    },
+    {
+      "id": "ustp-technology-south",
+      "localCoordinate": {
+        "x": 135,
+        "y": 100
+      },
+      "type": "walkway",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "associatedBuildingId": "building-47",
+      "traceNote": "College of Technology approach; entrance not identified."
+    },
+    {
+      "id": "ustp-drawing-south",
+      "localCoordinate": {
+        "x": 430,
+        "y": 170
+      },
+      "type": "walkway",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "associatedBuildingId": "building-43",
+      "traceNote": "Drawing Building approach; entrance not identified."
+    },
+    {
+      "id": "ustp-ict-south",
+      "localCoordinate": {
+        "x": 530,
+        "y": 200
+      },
+      "type": "walkway",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "associatedBuildingId": "building-9",
+      "traceNote": "ICT Building approach; entrance not identified."
+    },
+    {
+      "id": "ustp-admin-south",
+      "localCoordinate": {
+        "x": 620,
+        "y": 230
+      },
+      "type": "walkway",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "associatedBuildingId": "building-10",
+      "traceNote": "Administrative Building approach; entrance not identified."
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-artists-01",
+      "startNodeId": "ustp-artists-west",
+      "endNodeId": "ustp-artists-sagar",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 260,
+          "y": 140
+        },
+        {
+          "x": 340,
+          "y": 136
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 80,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "pathName": "Artists Street",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ]
+    },
+    {
+      "id": "edge-artists-02",
+      "startNodeId": "ustp-artists-sagar",
+      "endNodeId": "ustp-artists-drawing",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 340,
+          "y": 136
+        },
+        {
+          "x": 430,
+          "y": 145
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 90.4,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "pathName": "Artists Street",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ]
+    },
+    {
+      "id": "edge-artists-03",
+      "startNodeId": "ustp-artists-drawing",
+      "endNodeId": "ustp-artists-ict",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 430,
+          "y": 145
+        },
+        {
+          "x": 530,
+          "y": 150
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 100.1,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "pathName": "Artists Street",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ]
+    },
+    {
+      "id": "edge-artists-04",
+      "startNodeId": "ustp-artists-ict",
+      "endNodeId": "ustp-artists-admin",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 530,
+          "y": 150
+        },
+        {
+          "x": 620,
+          "y": 190
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 97.5,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "pathName": "Artists Street",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ]
+    },
+    {
+      "id": "edge-scientists-01",
+      "startNodeId": "ustp-scientists-west",
+      "endNodeId": "ustp-scientists-medical",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 165,
+          "y": 205
+        },
+        {
+          "x": 230,
+          "y": 220
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 66.7,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "pathName": "Scientists Street",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ]
+    },
+    {
+      "id": "edge-scientists-02",
+      "startNodeId": "ustp-scientists-medical",
+      "endNodeId": "ustp-scientists-sagar",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 230,
+          "y": 220
+        },
+        {
+          "x": 310,
+          "y": 185
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 87.3,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "pathName": "Scientists Street",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ]
+    },
+    {
+      "id": "edge-scientists-03",
+      "startNodeId": "ustp-scientists-sagar",
+      "endNodeId": "ustp-scientists-drawing",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 310,
+          "y": 185
+        },
+        {
+          "x": 410,
+          "y": 170
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 101.1,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "pathName": "Scientists Street",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ]
+    },
+    {
+      "id": "edge-scientists-04",
+      "startNodeId": "ustp-scientists-drawing",
+      "endNodeId": "ustp-scientists-ict",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 410,
+          "y": 170
+        },
+        {
+          "x": 500,
+          "y": 165
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 90.1,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "pathName": "Scientists Street",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ]
+    },
+    {
+      "id": "edge-alumni-01",
+      "startNodeId": "ustp-alumni-north",
+      "endNodeId": "ustp-alumni-center",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 520,
+          "y": 210
+        },
+        {
+          "x": 520,
+          "y": 310
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 100,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "pathName": "Alumni Street",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ]
+    },
+    {
+      "id": "edge-alumni-02",
+      "startNodeId": "ustp-alumni-center",
+      "endNodeId": "ustp-alumni-south",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 520,
+          "y": 310
+        },
+        {
+          "x": 520,
+          "y": 410
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 100,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "pathName": "Alumni Street",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ]
+    },
+    {
+      "id": "edge-educators-01",
+      "startNodeId": "ustp-educators-west",
+      "endNodeId": "ustp-educators-center",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 145,
+          "y": 510
+        },
+        {
+          "x": 355,
+          "y": 500
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 210.2,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "pathName": "Educators Avenue",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ]
+    },
+    {
+      "id": "edge-educators-02",
+      "startNodeId": "ustp-educators-center",
+      "endNodeId": "ustp-educators-east",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 355,
+          "y": 500
+        },
+        {
+          "x": 570,
+          "y": 510
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 215.3,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "pathName": "Educators Avenue",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ]
+    },
+    {
+      "id": "edge-central-01",
+      "startNodeId": "ustp-central-cpsem",
+      "endNodeId": "ustp-central-medical",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 170,
+          "y": 350
+        },
+        {
+          "x": 230,
+          "y": 300
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 78.1,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ]
+    },
+    {
+      "id": "edge-central-02",
+      "startNodeId": "ustp-central-medical",
+      "endNodeId": "ustp-central-science-west",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 230,
+          "y": 300
+        },
+        {
+          "x": 280,
+          "y": 330
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 58.3,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ]
+    },
+    {
+      "id": "edge-central-03",
+      "startNodeId": "ustp-central-science-west",
+      "endNodeId": "ustp-central-science",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 280,
+          "y": 330
+        },
+        {
+          "x": 350,
+          "y": 300
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 76.2,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ]
+    },
+    {
+      "id": "edge-central-04",
+      "startNodeId": "ustp-central-science",
+      "endNodeId": "ustp-central-science-east",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 350,
+          "y": 300
+        },
+        {
+          "x": 430,
+          "y": 330
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 85.4,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ]
+    },
+    {
+      "id": "edge-central-05",
+      "startNodeId": "ustp-central-science-east",
+      "endNodeId": "ustp-central-cafeteria-east",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 430,
+          "y": 330
+        },
+        {
+          "x": 440,
+          "y": 390
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 60.8,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ]
+    },
+    {
+      "id": "edge-central-06",
+      "startNodeId": "ustp-central-cafeteria-west",
+      "endNodeId": "ustp-central-student",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 300,
+          "y": 390
+        },
+        {
+          "x": 360,
+          "y": 410
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 63.2,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ]
+    },
+    {
+      "id": "edge-central-07",
+      "startNodeId": "ustp-central-student",
+      "endNodeId": "ustp-central-cafeteria-east",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 360,
+          "y": 410
+        },
+        {
+          "x": 440,
+          "y": 390
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 82.5,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ]
+    },
+    {
+      "id": "edge-building-approach-01",
+      "startNodeId": "ustp-technology-south",
+      "endNodeId": "ustp-central-cpsem",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 135,
+          "y": 100
+        },
+        {
+          "x": 170,
+          "y": 350
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 252.4,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "traceNote": "Approach candidate only; not a building entrance connection."
+    },
+    {
+      "id": "edge-building-approach-02",
+      "startNodeId": "ustp-drawing-south",
+      "endNodeId": "ustp-artists-drawing",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 430,
+          "y": 170
+        },
+        {
+          "x": 430,
+          "y": 145
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 25,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "traceNote": "Building-area approach candidate only."
+    },
+    {
+      "id": "edge-building-approach-03",
+      "startNodeId": "ustp-ict-south",
+      "endNodeId": "ustp-artists-ict",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 530,
+          "y": 200
+        },
+        {
+          "x": 530,
+          "y": 150
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 50,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "traceNote": "Building-area approach candidate only."
+    },
+    {
+      "id": "edge-building-approach-04",
+      "startNodeId": "ustp-admin-south",
+      "endNodeId": "ustp-artists-admin",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 620,
+          "y": 230
+        },
+        {
+          "x": 620,
+          "y": 190
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 40,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "traceNote": "Building-area approach candidate only."
+    },
+    {
+      "id": "edge-visible-artists-scientists",
+      "startNodeId": "ustp-artists-sagar",
+      "endNodeId": "ustp-scientists-sagar",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 340,
+          "y": 136
+        },
+        {
+          "x": 310,
+          "y": 185
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 57.7,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "medium",
+      "pathName": "Central north junction",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "visualEvidence": "Both references show Artists and Scientists Street meeting near Sagar/High School area."
+    },
+    {
+      "id": "edge-visible-scientists-alumni",
+      "startNodeId": "ustp-scientists-ict",
+      "endNodeId": "ustp-alumni-north",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 500,
+          "y": 165
+        },
+        {
+          "x": 520,
+          "y": 210
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 49.2,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "pathName": "ICT to Alumni connector",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "visualEvidence": "Visible east-central campus walkway; exact path width and entrance relationship remain unverified."
+    },
+    {
+      "id": "edge-visible-alumni-central",
+      "startNodeId": "ustp-alumni-center",
+      "endNodeId": "ustp-central-science-east",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 520,
+          "y": 310
+        },
+        {
+          "x": 430,
+          "y": 330
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 92.2,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "pathName": "Alumni to Science Complex connector",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "visualEvidence": "A continuous central campus path is visible at low confidence; building setbacks could obstruct the exact trace."
+    },
+    {
+      "id": "edge-visible-alumni-cafeteria",
+      "startNodeId": "ustp-alumni-south",
+      "endNodeId": "ustp-central-cafeteria-east",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 520,
+          "y": 410
+        },
+        {
+          "x": 440,
+          "y": 390
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 82.4,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "pathName": "Alumni to Cafeteria connector",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "visualEvidence": "The lower-central campus layout suggests passage, but exact open walkway geometry is not survey-verified."
+    },
+    {
+      "id": "edge-visible-central-educators",
+      "startNodeId": "ustp-central-student",
+      "endNodeId": "ustp-educators-center",
+      "geometry": [],
+      "geometryLocalImage": [
+        {
+          "x": 360,
+          "y": 410
+        },
+        {
+          "x": 355,
+          "y": 500
+        }
+      ],
+      "distanceMeters": null,
+      "pixelLength": 90.1,
+      "restricted": false,
+      "accessible": true,
+      "direction": "bidirectional",
+      "verified": false,
+      "estimated": true,
+      "confidence": "low",
+      "pathName": "Central campus to Educators Avenue",
+      "sourceScreenshotIds": [
+        "standard-map",
+        "satellite"
+      ],
+      "visualEvidence": "The standard and satellite references show a possible continuous southward campus segment; exact walkway boundaries remain unverified."
+    }
+  ],
+  "buildingEntrances": []
+}

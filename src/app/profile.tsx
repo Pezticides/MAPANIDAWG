@@ -136,6 +136,7 @@ export default function ProfileScreen() {
     }
   }
 
+  // Pick a gallery image and preview it before upload.
   async function pickProfilePicture() {
     if (uploading) return;
 
@@ -171,6 +172,7 @@ export default function ProfileScreen() {
     setImageFailed(false);
   }
 
+  // Normalize to JPEG and upload the profile picture.
   async function saveProfilePicture() {
     if (!profile || !pendingImage || uploading) return;
 
@@ -215,6 +217,7 @@ export default function ProfileScreen() {
     }
   }
 
+  // Remove the stored avatar and clear the preview.
   async function handleRemoveProfilePicture() {
     if (!profile || uploading) return;
 
